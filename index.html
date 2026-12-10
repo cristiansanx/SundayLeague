@@ -634,6 +634,9 @@
             <div id="socioClima"></div>
           </div>
 
+          <!-- Multas pendientes -->
+          <div id="socioMultasAviso" class="hidden mb-4"></div>
+
           <!-- Identificación -->
           <div id="socioLoginView">
             <form id="formSocioLogin" autocomplete="off">
@@ -936,6 +939,7 @@
       renderDashboard(); renderHistorial(); pintarGastos();
       // Socio
       socioMostrarInfoPartido();
+      socioRenderMultas();
       const vistaAsistencia=document.getElementById('socioAttendanceView');
       if(vistaAsistencia && !vistaAsistencia.classList.contains('hidden')) socioRenderAsistencia();
     }
@@ -2379,6 +2383,48 @@
       ['socioLoginView','socioVoteView','socioSuccessView','socioAttendanceView'].forEach(id=>{
         document.getElementById(id).classList.toggle('hidden', id!==vista);
       });
+      socioRenderMultas();
+    }
+
+    /* ---------- Multas pendientes del socio ---------- */
+    const MULTAS_LIMITE_VOTO=2; // con MÁS de 2 multas pendientes no puede votar
+    const URL_PAGO_MULTAS='https://link.mercadopago.cl/sundaysleague';
+    const fmtMonto=n=>'$'+Number(n||0).toLocaleString('es-CL');
+    const escHtml=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    // Dibuja el aviso de multas y bloquea el voto si corresponde. Devuelve true si está bloqueado.
+    function socioRenderMultas(){
+      const cont=document.getElementById('socioMultasAviso');
+      const loginVisible=!document.getElementById('socioLoginView').classList.contains('hidden');
+      const pend=(socioActual && !loginVisible) ? multasTabla.filter(m=>m.jugadorId===socioActual.id && !m.pagada) : [];
+      const bloqueado=pend.length>MULTAS_LIMITE_VOTO;
+
+      if(!pend.length){
+        cont.classList.add('hidden'); cont.innerHTML='';
+      }else{
+        const total=pend.reduce((a,m)=>a+m.monto,0);
+        const filas=pend.map(m=>{
+          const fecha=m.fecha ? new Date(m.fecha+'T00:00:00').toLocaleDateString('es-CL') : '—';
+          return `<tr class="border-t border-rose-200"><td class="py-1.5 pr-2 whitespace-nowrap">${fecha}</td><td class="py-1.5 pr-2 font-bold whitespace-nowrap">${fmtMonto(m.monto)}</td><td class="py-1.5">${escHtml(m.motivo)||'—'}</td></tr>`;
+        }).join('');
+        cont.classList.remove('hidden');
+        cont.innerHTML=`
+          <div class="rounded-2xl border-2 border-rose-400 bg-rose-50 p-3 text-slate-900">
+            <div class="font-extrabold text-rose-700">⚠️ Tienes ${pend.length} multa${pend.length>1?'s':''} pendiente${pend.length>1?'s':''}</div>
+            <table class="w-full text-sm mt-2">
+              <thead><tr class="text-xs text-slate-500 text-left"><th class="pb-1 font-semibold">Detalle</th><th class="pb-1 font-semibold">Monto</th><th class="pb-1 font-semibold">Motivo</th></tr></thead>
+              <tbody>${filas}</tbody>
+            </table>
+            <div class="flex justify-between mt-2 font-bold"><span>Total</span><span>${fmtMonto(total)}</span></div>
+            <a href="${URL_PAGO_MULTAS}" target="_blank" rel="noopener"
+               class="block text-center w-full mt-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold py-3">Pagar multas</a>
+            ${bloqueado?'<p class="text-xs text-rose-700 font-semibold mt-2">Con más de 2 multas pendientes no puedes votar. Paga para habilitar tu voto.</p>':''}
+          </div>`;
+      }
+
+      document.querySelectorAll('.socio-voto-btn').forEach(b=>{ b.disabled=bloqueado; b.classList.toggle('opacity-40',bloqueado); });
+      if(bloqueado) document.getElementById('socioTextoVoto').textContent='No puedes votar hasta pagar tus multas.';
+      return bloqueado;
     }
 
     function socioRenderAsistencia(){
@@ -2455,6 +2501,7 @@
 
     document.getElementById('socioBtnCambiarVoto').addEventListener('click',()=>{
       if(equiposCreados || !socioActual) return;
+      if(socioRenderMultas()) return; // con más de 2 multas pendientes no puede cambiar su voto
       document.getElementById('socioTextoVoto').textContent='Selecciona tu nueva respuesta. Tu voto anterior será reemplazado.';
       socioMostrarVista('socioVoteView');
     });
