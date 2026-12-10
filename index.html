@@ -1035,7 +1035,7 @@
         <td class="px-2 py-1.5 font-medium">${s.nombre}${s.bloqueado?'<span class="ml-2 text-xs text-rose-400">DESHABILITADO</span>':''}</td>
         <td class="px-2 py-1.5 font-mono text-sm">${obtenerTelefonoSocio(s)||'—'}</td>
         <td class="px-2 py-1.5 text-center"><input type="checkbox" ${s.asiste?'checked':''} data-id="${s.id}"></td>
-        <td class="px-2 py-1.5"><div class="flex flex-nowrap items-center justify-center gap-1.5 whitespace-nowrap"><button data-action="edit" data-id="${s.id}" class="px-2 py-1 rounded bg-indigo-600 text-white text-xs leading-tight">Editar nombre</button><button data-action="toggle-block" data-id="${s.id}" class="px-2 py-1 rounded ${s.bloqueado?'bg-emerald-600':'bg-amber-600'} text-white text-xs leading-tight">${s.bloqueado?'Desbloquear':'Bloquear'}</button><button data-action="delete" data-id="${s.id}" class="px-2 py-1 rounded bg-rose-600 text-white text-xs leading-tight">Eliminar</button></div></td>`;
+        <td class="px-2 py-1.5"><div class="flex flex-nowrap items-center justify-center gap-1.5 whitespace-nowrap"><button data-action="edit" data-id="${s.id}" class="px-2 py-1 rounded bg-indigo-600 text-white text-xs leading-tight">Editar nombre</button><button data-action="edit-phone" data-id="${s.id}" class="px-2 py-1 rounded bg-sky-600 text-white text-xs leading-tight">Editar teléfono</button><button data-action="toggle-block" data-id="${s.id}" class="px-2 py-1 rounded ${s.bloqueado?'bg-emerald-600':'bg-amber-600'} text-white text-xs leading-tight">${s.bloqueado?'Desbloquear':'Bloquear'}</button><button data-action="delete" data-id="${s.id}" class="px-2 py-1 rounded bg-rose-600 text-white text-xs leading-tight">Eliminar</button></div></td>`;
       return tr;
     }
     function pintarSocios(){
@@ -1104,6 +1104,13 @@
         const nombre=nuevo.trim(); if(!nombre){alert('El nombre no puede quedar vacío.');return;}
         if(socios.some(x=>x.id!==id&&x.nombre.trim().toLowerCase()===nombre.toLowerCase())){alert('Ya existe un socio con ese nombre.');return;}
         socio.nombre=nombre;
+      }else if(btn.dataset.action==='edit-phone'){
+        const nuevoRaw=prompt(`Nuevo teléfono de ${socio.nombre} (celular chileno de 9 dígitos, ej: 912345678):`, obtenerTelefonoSocio(socio)); if(nuevoRaw===null)return;
+        const telefono=normalizarTelefonoAdmin(nuevoRaw);
+        if(!telefono){alert('Número inválido. Debe ser un celular chileno de 9 dígitos que empiece con 9.');return;}
+        if(socios.some(x=>x.id!==id&&obtenerTelefonoSocio(x)===telefono)){alert('Ese número ya pertenece a otro socio.');return;}
+        // Solo cambia el teléfono: el historial y las multas usan el id del socio, así que se mantienen.
+        socio.telefono=telefono;
       }else if(btn.dataset.action==='toggle-block'){
         socio.bloqueado=!socio.bloqueado;localStorage.setItem('socios_bloqueados',JSON.stringify(socios.filter(x=>x.bloqueado).map(x=>x.id)));
         if(socio.bloqueado){socio.asiste=false;socio.voto=undefined;confirmados=confirmados.filter(x=>x!==id);equipos.A=equipos.A.filter(x=>x!==id);equipos.B=equipos.B.filter(x=>x!==id);writeLS(LS_KEYS.confirmados,confirmados);writeLS(LS_KEYS.equipos,equipos);}
