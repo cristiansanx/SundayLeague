@@ -959,7 +959,17 @@
         .on('postgres_changes',{event:'*',schema:'public',table:'estado_partido'},onCambioRealtime)
         .on('postgres_changes',{event:'*',schema:'public',table:'multas'},onCambioRealtime)
         .on('postgres_changes',{event:'*',schema:'public',table:'gastos'},onCambioRealtime)
-        .subscribe();
+        .subscribe(status=>console.log('Realtime:',status));
+      // Respaldo: refresca cada 5 s mientras la pestaña esté visible, por si Realtime no entrega cambios.
+      setInterval(async ()=>{
+        if(document.hidden) return;
+        const enFoco=document.activeElement && ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
+        if(enFoco) return; // no repintar mientras se escribe
+        try{
+          await cargarTodoDesdeSupabase();
+          refrescarVistaActual();
+        }catch(err){ /* reintenta en el próximo ciclo */ }
+      }, 5000);
     }
 
     const COLORS={
