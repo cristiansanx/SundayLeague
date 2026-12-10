@@ -601,7 +601,8 @@
         </header>
 
         <div class="p-4">
-          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 mb-4">
+          <div class="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1">Información del partido</div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 mb-3">
             <div class="space-y-2">
               <div class="flex gap-3">
                 <span>📅</span>
@@ -626,6 +627,11 @@
                 </div>
               </div>
             </div>
+          </div>
+
+          <!-- Clima -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 mb-4">
+            <div id="socioClima"></div>
           </div>
 
           <!-- Identificación -->
@@ -2291,12 +2297,65 @@
     const ADMIN_AUTH_KEY = 'alineaciones.adminAutenticado';
     let socioActual = null;
 
+    const CLIMA_ICONOS = {0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌦️',56:'🌧️',57:'🌧️',61:'🌧️',63:'🌧️',65:'🌧️',66:'🌧️',67:'🌧️',71:'🌨️',73:'🌨️',75:'🌨️',77:'🌨️',80:'🌦️',81:'🌧️',82:'🌧️',85:'🌨️',86:'🌨️',95:'⛈️',96:'⛈️',99:'⛈️'};
+
+    const PUENTE_ALTO={lat:-33.6117,lon:-70.5758};
+
+    async function socioCargarClima(){
+      const cont=document.getElementById('socioClima');
+      if(!cont) return;
+      cont.innerHTML='';
+      if(!cronograma.fecha || !cronograma.inicio || !cronograma.fin) return;
+      const clima=c=>CLIMA_ICONOS[c]||'🌡️';
+      try{
+        const url=`https://api.open-meteo.com/v1/forecast?latitude=${PUENTE_ALTO.lat}&longitude=${PUENTE_ALTO.lon}&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=16`;
+        const j=await fetch(url).then(x=>x.json());
+        const d=j.daily, h=j.hourly;
+        if(!d?.time) return;
+
+        const dias=d.time.slice(0,7).map((f,i)=>{
+          const esPartido=f===cronograma.fecha;
+          const nombre=new Date(f+'T00:00:00').toLocaleDateString('es-CL',{weekday:'short'}).replace('.','');
+          return `<div class="flex-1 min-w-0 text-center rounded-lg py-1 ${esPartido?'bg-indigo-600 text-white':'bg-white border border-slate-200'}">
+            <div class="text-[10px] font-bold uppercase ${esPartido?'':'text-slate-500'}">${nombre}</div>
+            <div class="text-base leading-tight">${clima(d.weather_code[i])}</div>
+            <div class="text-[10px] font-bold">${Math.round(d.temperature_2m_max[i])}°<span class="font-normal opacity-70"> ${Math.round(d.temperature_2m_min[i])}°</span></div>
+          </div>`;
+        }).join('');
+
+        const ini=parseInt(cronograma.inicio,10), fin=parseInt(cronograma.fin,10);
+        let horasHtml='';
+        if(h?.time){
+          for(let hh=Math.max(0,ini-1); hh<=Math.min(23,fin); hh++){
+            const k=h.time.indexOf(`${cronograma.fecha}T${String(hh).padStart(2,'0')}:00`);
+            if(k<0) continue;
+            const esInicio=hh===ini;
+            horasHtml+=`<div class="flex-1 min-w-0 text-center rounded-lg py-1 ${esInicio?'bg-indigo-600 text-white':'bg-slate-50 border border-slate-200'}">
+              <div class="text-[10px] font-bold">${String(hh).padStart(2,'0')}h${esInicio?' ⚽':''}</div>
+              <div class="text-base leading-tight">${clima(h.weather_code[k])}</div>
+              <div class="text-[11px] font-bold">${Math.round(h.temperature_2m[k])}°</div>
+              <div class="text-[10px] ${esInicio?'text-indigo-100':'text-sky-600'}">💧${h.precipitation_probability[k]??0}%</div>
+            </div>`;
+          }
+        }
+
+        cont.innerHTML=`
+          <div class="text-[11px] text-slate-500 mb-1">🌦️ Puente Alto · semana</div>
+          <div class="flex gap-1">${dias}</div>
+          <div class="text-[11px] text-slate-500 mt-2 mb-1">Hora del partido ${cronograma.inicio} – ${cronograma.fin}</div>
+          <div class="flex gap-1">${horasHtml||'<span class="text-xs text-slate-400">Sin pronóstico por hora para esta fecha</span>'}</div>`;
+      }catch(e){
+        cont.innerHTML='';
+      }
+    }
+
     function socioMostrarInfoPartido(){
       const cancha=canchas.find(c=>c.id===cronograma.canchaId);
       document.getElementById('socioFecha').textContent = fechaLargaSinGuiones(cronograma.fecha) || '—';
       document.getElementById('socioHorario').textContent = (cronograma.inicio && cronograma.fin) ? `${cronograma.inicio} – ${cronograma.fin}` : '—';
       document.getElementById('socioCancha').textContent = cancha?.nombre || '—';
       document.getElementById('socioDireccion').textContent = cancha?.direccion || '';
+      socioCargarClima();
 
       // Sin cronograma completo no hay partido programado: no se puede votar todavía.
       if(!socioActual){
