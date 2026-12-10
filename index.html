@@ -362,7 +362,9 @@
         <button id="btnDescargarJPG" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold whitespace-nowrap">Descargar afiche (JPG)</button>
         <button id="btnFinalizado" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold whitespace-nowrap">Finalizar Partido</button>
         <button id="btnReabrirPartido" class="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold whitespace-nowrap">Reabrir partido</button>
+        <button id="btnCancelarPartido" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-semibold whitespace-nowrap">Cancelar Partido</button>
       </div>
+      <div id="partidoCanceladoBanner" class="hidden mb-3 px-4 py-3 rounded-xl bg-rose-600 text-white font-extrabold text-center"></div>
       <div id="posterWrapper" class="poster-bg rounded-2xl p-6 md:p-10 poster-card relative">
         <!-- Logo -->
         <div class="absolute right-4 top-4">
@@ -433,6 +435,26 @@
     </section>
 
     <!-- Modal: Finalizar partido -->
+    <div id="modalCancelarPartido" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(0,0,0,.65);">
+      <div class="w-full max-w-sm rounded-2xl bg-white text-slate-900 p-5 shadow-xl">
+        <h3 class="text-lg font-extrabold mb-1">Cancelar partido</h3>
+        <p class="text-sm text-slate-500 mb-3">Selecciona el motivo. Quedará registrado en el historial como cancelado, con los confirmados en sus equipos.</p>
+        <div class="space-y-2 text-sm font-semibold">
+          <label class="flex items-center gap-2 rounded-lg border p-2"><input type="radio" name="motivoCancelar" value="clima"> Clima</label>
+          <label class="flex items-center gap-2 rounded-lg border p-2"><input type="radio" name="motivoCancelar" value="falta_jugadores"> Falta de jugadores</label>
+          <label class="flex items-center gap-2 rounded-lg border p-2"><input type="radio" name="motivoCancelar" value="fuerza_mayor"> Fuerza Mayor</label>
+          <label class="flex items-center gap-2 rounded-lg border p-2"><input type="radio" name="motivoCancelar" value="otro"> Otro</label>
+        </div>
+        <div id="motivoOtroWrap" class="hidden mt-2">
+          <input id="motivoOtroDetalle" type="text" maxlength="120" placeholder="Describe el motivo" class="w-full rounded-lg border p-2 text-sm">
+        </div>
+        <div class="flex gap-2 mt-4">
+          <button id="btnModalCancelarVolver" type="button" class="flex-1 px-4 py-2 rounded-lg bg-slate-200 text-slate-800 text-sm font-semibold">Volver</button>
+          <button id="btnModalCancelarConfirmar" type="button" class="flex-1 px-4 py-2 rounded-lg bg-amber-500 text-white text-sm font-semibold">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
     <div id="modalFinalizarPartido" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(0,0,0,.65);">
       <div class="rounded-2xl p-5 w-full max-w-sm" style="background:var(--card-bg-solid); border:1px solid var(--card-border);">
         <h3 class="text-lg font-extrabold mb-1">Finalizar partido</h3>
@@ -697,7 +719,7 @@
           <div id="socioSinPartidoView" class="hidden text-center py-4">
             <div class="text-4xl mb-2">🗓️</div>
             <h2 class="text-lg font-bold mb-1">Aún no hay un partido programado</h2>
-            <p class="text-sm" style="color:var(--text-secondary)">Cuando el administrador programe el próximo partido, vas a poder votar aquí.</p>
+            <p id="socioSinPartidoMsg" class="text-sm" style="color:var(--text-secondary)">Cuando el administrador programe el próximo partido, vas a poder votar aquí.</p>
           </div>
 
           <p id="socioError" class="hidden text-sm text-red-600 text-center mt-3"></p>
@@ -1527,7 +1549,54 @@
       return row;
     }
 
+    const MOTIVOS_CANCELACION={clima:'Clima',falta_jugadores:'Falta de jugadores',fuerza_mayor:'Fuerza Mayor',otro:'Otro'};
+    const textoMotivo=c=>c.motivo==='otro'?(c.detalle||'Otro'):(MOTIVOS_CANCELACION[c.motivo]||c.motivo);
+    // Último partido cancelado, solo mientras no haya un partido programado.
+    function ultimoCancelado(){
+      if(cronograma.fecha) return null;
+      const h=historial[historial.length-1];
+      return h?.resultado?.cancelado ? h : null;
+    }
+    function actualizarBannerCancelado(){
+      const h=ultimoCancelado();
+      const b=document.getElementById('partidoCanceladoBanner');
+      if(b){ b.classList.toggle('hidden',!h); b.textContent = h ? `ÚLTIMO PARTIDO CANCELADO · ${textoMotivo(h.resultado.cancelado)}` : ''; }
+    }
+
+    // Guarda el partido cancelado en el historial (con los confirmados en sus equipos) y reinicia el partido activo.
+    async function registrarPartidoCancelado(motivo){
+      const cancha=canchas.find(c=>c.id===cronograma.canchaId);
+      const votantes=socios.filter(s=>s.voto==='SI'&&!s.bloqueado&&!s.eliminado).map(s=>s.id);
+      const hayEquipos=equipos.A.length||equipos.B.length;
+      const snap={
+        id:crypto.randomUUID(),
+        partidoId:partidoActivo.id||crypto.randomUUID(),
+        fecha:cronograma.fecha, inicio:cronograma.inicio, fin:cronograma.fin,
+        canchaId:cronograma.canchaId, canchaNombre:cancha?.nombre||'', direccion:cancha?.direccion||'',
+        equipoA:{color:meta.A.color, jugadores:hayEquipos?[...equipos.A]:votantes},
+        equipoB:{color:meta.B.color, jugadores:hayEquipos?[...equipos.B]:[]},
+        resultado:{golesA:null, golesB:null, cancelado:{motivo:motivo.motivo, detalle:motivo.detalle, fecha:new Date().toISOString(), sinEquipos:!hayEquipos}},
+        asistenciaJugadores:{}, multas:{}, totalMultas:0, inasistentes:[], noVotaron:[], faltaJustificada:[], mvp:''
+      };
+      historial=Array.isArray(historial)?historial:[];
+      historial.push(snap);
+      writeLS(LS_KEYS.historial,historial);
+
+      socios=socios.map(s=>({...s,asiste:false,voto:undefined}));
+      confirmados=[]; equipos={A:[],B:[]}; equiposCreados=false;
+      cronograma={fecha:'',inicio:'',fin:'',canchaId:''};
+      resultado={golesA:0,golesB:0}; mvpPartido=''; multasPartido={};
+      partidoActivo={id:'',fecha:'',inicio:'',fin:'',canchaId:'',estado:'sin_crear'};
+      writeLS(LS_KEYS.socios,socios); writeLS(LS_KEYS.confirmados,confirmados); writeLS(LS_KEYS.equipos,equipos);
+      writeLS('equipos_creados',equiposCreados); writeLS(LS_KEYS.cronograma,cronograma); writeLS(LS_KEYS.resultado,resultado);
+      writeLS(MVP_PARTIDO_KEY,mvpPartido); writeLS(MULTAS_PARTIDO_KEY,multasPartido); writeLS(PARTIDO_ACTIVO_KEY,partidoActivo);
+
+      pintarSocios(); pintarCronograma(); pintarEquipos(); renderDashboard(); renderHistorial();
+      actualizarBannerCancelado(); socioMostrarInfoPartido();
+    }
+
     function pintarPartido(){
+      actualizarBannerCancelado();
       clubLogoPoster.src = clubLogo || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="100%" height="100%" fill="%23ffffff"/></svg>';
 
       const cancha=canchas.find(c=>c.id===cronograma.canchaId);
@@ -1794,6 +1863,27 @@
       cerrarModalFinalizar();
       finalizarPartido();
     };
+
+    document.getElementById('btnCancelarPartido').addEventListener('click', ()=>{
+      if(!(cronograma.fecha && cronograma.inicio && cronograma.fin && cronograma.canchaId)){ alert('No hay partido programado para cancelar.'); return; }
+      document.querySelectorAll('input[name=motivoCancelar]').forEach(r=>r.checked=false);
+      document.getElementById('motivoOtroDetalle').value='';
+      document.getElementById('motivoOtroWrap').classList.add('hidden');
+      document.getElementById('modalCancelarPartido').classList.remove('hidden');
+    });
+    document.querySelectorAll('input[name=motivoCancelar]').forEach(r=>r.addEventListener('change',()=>{
+      document.getElementById('motivoOtroWrap').classList.toggle('hidden', r.value!=='otro');
+    }));
+    document.getElementById('btnModalCancelarVolver').addEventListener('click',()=>document.getElementById('modalCancelarPartido').classList.add('hidden'));
+    document.getElementById('btnModalCancelarConfirmar').addEventListener('click', async ()=>{
+      const sel=document.querySelector('input[name=motivoCancelar]:checked');
+      if(!sel){ alert('Selecciona un motivo.'); return; }
+      const detalle=document.getElementById('motivoOtroDetalle').value.trim();
+      if(sel.value==='otro' && !detalle){ alert('Escribe el motivo.'); return; }
+      if(!confirm('¿Cancelar el partido? Quedará registrado en el historial y se reiniciará la votación.')) return;
+      document.getElementById('modalCancelarPartido').classList.add('hidden');
+      await registrarPartidoCancelado({motivo:sel.value, detalle:sel.value==='otro'?detalle:''});
+    });
 
     document.getElementById('btnReabrirPartido').onclick=()=>{
       if(!historial.length){
@@ -2404,10 +2494,10 @@
               <div class="font-semibold text-sm text-white">Partido #${idx+1} • ${h.inicio}–${h.fin}</div>
               <button class="px-2 py-1 text-xs rounded bg-rose-600 text-white" data-del="${i}" data-solo-admin>Eliminar</button>
             </div>
-            <div class="text-xs mb-2 text-white">${canchaTxt||'—'} · MVP: ${mvpTxt}</div>
+            <div class="text-xs mb-2 text-white">${canchaTxt||'—'}${h.resultado?.cancelado?` · <strong>CANCELADO</strong> · Motivo: ${textoMotivo(h.resultado.cancelado)}${h.resultado.cancelado.sinEquipos?' · Confirmados sin equipos':''}`:` · MVP: ${mvpTxt}`}</div>
             <div class="flex items-stretch rounded-lg overflow-hidden" style="border:1px solid var(--card-border);">
               <div class="flex-1 min-w-0 px-2 py-1.5 text-xs font-extrabold truncate flex items-center" style="background:${palA.hex};color:${palA.text};">${palA.name.replace('EQUIPO ','')}</div>
-              <div class="px-3 py-1.5 text-sm font-black flex items-center justify-center whitespace-nowrap" style="background:#0b0f1a;color:#fff;">${h.resultado?.golesA??0}-${h.resultado?.golesB??0}</div>
+              <div class="px-3 py-1.5 text-sm font-black flex items-center justify-center whitespace-nowrap" style="background:#0b0f1a;color:#fff;">${h.resultado?.cancelado?'—':`${h.resultado?.golesA??0}-${h.resultado?.golesB??0}`}</div>
               <div class="flex-1 min-w-0 px-2 py-1.5 text-xs font-extrabold truncate flex items-center justify-end text-right" style="background:${palB.hex};color:${palB.text};">${palB.name.replace('EQUIPO ','')}</div>
             </div>
             <div class="grid grid-cols-2 gap-2 mt-2">
@@ -2566,6 +2656,13 @@
       socioCargarClima();
       socioActualizarReservas();
       pintarReservasAdmin();
+
+      // Partido cancelado: el socio no puede votar, aunque ya haya sido identificado.
+      const cancel=ultimoCancelado();
+      if(cancel) socioActual=null;
+      document.getElementById('socioSinPartidoMsg').textContent = cancel
+        ? `El último partido fue cancelado: ${textoMotivo(cancel.resultado.cancelado)}.`
+        : 'Cuando el administrador programe el próximo partido, vas a poder votar aquí.';
 
       // Sin cronograma completo no hay partido programado: no se puede votar todavía.
       if(!socioActual){
