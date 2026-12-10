@@ -466,7 +466,7 @@
       </div>
 
       <!-- Multas pendientes / pagadas -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div class="card p-4" style="background:linear-gradient(135deg, rgba(245,158,11,.14), rgba(255,255,255,.02));">
           <div class="text-xs uppercase tracking-widest" style="color:var(--text-muted)">Multas pendientes</div>
           <div id="kpiMultasPendientes" class="text-3xl font-black mt-1" style="color:#ffc24d">$0</div>
@@ -481,6 +481,11 @@
           <div class="text-xs uppercase tracking-widest" style="color:var(--text-muted)">Gastos</div>
           <div id="kpiGastosTarjeta" class="text-3xl font-black mt-1">$0</div>
           <div class="text-xs mt-1" style="color:var(--text-secondary)">Total registrado</div>
+        </div>
+        <div class="card p-4" style="background:linear-gradient(135deg, rgba(168,85,247,.14), rgba(255,255,255,.02));">
+          <div class="text-xs uppercase tracking-widest" style="color:var(--text-muted)">Saldo líquido</div>
+          <div id="kpiSaldoLiquido" class="text-3xl font-black mt-1">$0</div>
+          <div class="text-xs mt-1" style="color:var(--text-secondary)">Multas pagadas − Gastos</div>
         </div>
       </div>
 
@@ -2033,6 +2038,7 @@
 
       if(elPend)elPend.textContent=`$${totalPendientes.toLocaleString('es-CL')}`;
       if(elPag)elPag.textContent=`$${totalPagadas.toLocaleString('es-CL')}`;
+      actualizarSaldoLiquido();
       if(countEl)countEl.textContent=`${pendientes.length} pendiente${pendientes.length===1?'':'s'}`;
 
       const agruparPorJugador=(lista)=>{
@@ -2095,6 +2101,15 @@
       marcarMultaPagada(b.dataset.multaId,false);
     });
 
+    // Saldo líquido = multas pagadas − gastos del club
+    function actualizarSaldoLiquido(){
+      const el=document.getElementById('kpiSaldoLiquido'); if(!el)return;
+      const pagadas=multasTabla.filter(m=>m.pagada).reduce((s,m)=>s+Number(m.monto||0),0);
+      const gastos=gastosClub.reduce((s,g)=>s+Number(g.monto||0),0);
+      const saldo=pagadas-gastos;
+      el.textContent=(saldo<0?'-':'')+'$'+Math.abs(saldo).toLocaleString('es-CL');
+      el.style.color=saldo<0?'#ff4d6a':'#34e6a0';
+    }
     function pintarGastos(){
       const lista=document.getElementById('listaGastos'); if(!lista)return;
       gastosClub.sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||'')));
@@ -2102,6 +2117,7 @@
       const fmt=n=>'$'+Number(n||0).toLocaleString('es-CL');
       const k=document.getElementById('kpiGastos');if(k)k.textContent=fmt(total);
       const kt=document.getElementById('kpiGastosTarjeta');if(kt)kt.textContent=fmt(total);
+      actualizarSaldoLiquido();
       const esAdmin=!document.body.classList.contains('modo-socio-app');
       lista.innerHTML=gastosClub.length?gastosClub.map(g=>`<tr><td class="px-3 py-2">${formatoFechaDashboard(g.fecha)}</td><td class="px-3 py-2">${String(g.info||'').replace(/</g,'&lt;')}</td><td class="px-3 py-2 text-right font-semibold">${fmt(g.monto)}</td>${esAdmin?`<td class="px-3 py-2 text-center"><button data-solo-admin data-gasto-delete="${g.id}" class="px-2 py-1 rounded bg-rose-600 text-white text-xs">Eliminar</button></td>`:''}</tr>`).join(''):`<tr><td colspan="${esAdmin?4:3}" class="px-3 py-4 text-center text-slate-400">No hay gastos registrados.</td></tr>`;
       const tabla=document.querySelector('#listaGastos').closest('table');
