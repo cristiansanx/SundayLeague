@@ -1932,6 +1932,86 @@
       container.innerHTML=''; container.appendChild(wrapper);
     }
 
+    // Gráfico de área adaptable: mide el ancho real del contenedor (vertical u horizontal),
+    // y oculta etiquetas que se encimarían en pantallas angostas.
+    function makeAreaChartResponsive(container, values, opts={}){
+      container._areaData={values,opts};
+      if(!container._areaRO && 'ResizeObserver' in window){
+        container._areaRO=new ResizeObserver(()=>{
+          const w=Math.round(container.clientWidth);
+          if(container._areaData && w && w!==container._areaW) dibujarAreaResponsive(container);
+        });
+        container._areaRO.observe(container);
+      }
+      dibujarAreaResponsive(container);
+    }
+
+    function dibujarAreaResponsive(container){
+      const {values,opts}=container._areaData;
+      const color=opts.color||'#8b5cf6';
+      const svgNS='http://www.w3.org/2000/svg';
+      const W=Math.max(240, Math.round(container.clientWidth||320));
+      container._areaW=W;
+      const vertical=W<520;
+      const H=vertical?200:220;
+      const pad=vertical?18:28, padTop=30, padBottom=vertical?34:42;
+      const fs=vertical?'11px':'13px';
+
+      container.innerHTML='';
+      const wrapper=document.createElement('div'); wrapper.style.position='relative';
+      if(!values.length){
+        wrapper.innerHTML='<div class="text-sm" style="color:var(--text-muted)">Sin datos aún.</div>';
+        container.appendChild(wrapper); return;
+      }
+
+      const svg=document.createElementNS(svgNS,'svg');
+      svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.setAttribute('width',W); svg.setAttribute('height',H); svg.style.display='block';
+      const gradId='areaGrad'+Math.random().toString(36).slice(2);
+      const defs=document.createElementNS(svgNS,'defs');
+      const grad=document.createElementNS(svgNS,'linearGradient'); grad.setAttribute('id',gradId); grad.setAttribute('x1','0'); grad.setAttribute('y1','0'); grad.setAttribute('x2','0'); grad.setAttribute('y2','1');
+      const s1=document.createElementNS(svgNS,'stop'); s1.setAttribute('offset','0%'); s1.setAttribute('stop-color',color); s1.setAttribute('stop-opacity','0.5');
+      const s2=document.createElementNS(svgNS,'stop'); s2.setAttribute('offset','100%'); s2.setAttribute('stop-color',color); s2.setAttribute('stop-opacity','0');
+      grad.append(s1,s2); defs.appendChild(grad); svg.appendChild(defs);
+
+      const max=Math.max(100,...values.map(v=>v.value));
+      const n=values.length;
+      const plotTop=padTop, plotBottom=H-padBottom, plotH=plotBottom-plotTop;
+      const xStep=n>1?(W-pad*2)/(n-1):0;
+      const pts=values.map((v,i)=>[n>1?pad+i*xStep:W/2, plotBottom-(v.value/max)*plotH]);
+
+      let linePath=`M ${pts[0][0]} ${pts[0][1]}`;
+      pts.slice(1).forEach(p=>{ linePath+=` L ${p[0]} ${p[1]}`; });
+      const areaPath=linePath+` L ${pts[n-1][0]} ${plotBottom} L ${pts[0][0]} ${plotBottom} Z`;
+      const area=document.createElementNS(svgNS,'path'); area.setAttribute('d',areaPath); area.setAttribute('fill',`url(#${gradId})`);
+      const line=document.createElementNS(svgNS,'path'); line.setAttribute('d',linePath); line.setAttribute('fill','none'); line.setAttribute('stroke',color); line.setAttribute('stroke-width',vertical?'2.5':'3'); line.setAttribute('stroke-linecap','round'); line.setAttribute('stroke-linejoin','round');
+      svg.append(area,line);
+      pts.forEach((p,i)=>{
+        const dot=document.createElementNS(svgNS,'circle'); dot.setAttribute('cx',p[0]); dot.setAttribute('cy',p[1]);
+        dot.setAttribute('r', i===n-1?(vertical?4:5):(vertical?2.5:3));
+        dot.setAttribute('fill', i===n-1?color:'rgba(255,255,255,.35)');
+        svg.appendChild(dot);
+      });
+      wrapper.appendChild(svg);
+
+      // Mostrar una etiqueta cada k puntos (siempre la última), para que no se encimen.
+      const minGap=vertical?42:72;
+      const k=xStep>0?Math.max(1,Math.ceil(minGap/xStep)):1;
+      pts.forEach((p,i)=>{
+        if((n-1-i)%k!==0) return;
+        const valLbl=document.createElement('div');
+        valLbl.textContent=`${values[i].value}%`;
+        valLbl.style.cssText=`position:absolute; left:${p[0]}px; top:${p[1]}px; transform:translate(-50%,-150%); font-size:${fs}; font-weight:700; color:#f1f5f2; white-space:nowrap;`;
+        wrapper.appendChild(valLbl);
+        if(values[i].fechaLabel){
+          const dl=document.createElement('div');
+          dl.textContent=values[i].fechaLabel;
+          dl.style.cssText=`position:absolute; left:${p[0]}px; top:${plotBottom}px; transform:translate(-50%,8px); font-size:${fs}; color:#a6b0aa; white-space:nowrap;`;
+          wrapper.appendChild(dl);
+        }
+      });
+      container.appendChild(wrapper);
+    }
+
     function makeDonutChart(container, dataPairs, opts={}){
       container.innerHTML='';
       const colors=opts.colors||['#8b5cf6','#3b82f6','#ec4899','#f59e0b','#22ff88'];
@@ -2228,7 +2308,7 @@
       const elGo=document.getElementById('kpiGoles'); if(elGo)elGo.textContent=golesPromedio;
       const elMu=document.getElementById('kpiMultas'); if(elMu)elMu.textContent=`$${multasCobradas.toLocaleString('es-CL')}`;
 
-      makeAreaChart(document.getElementById('chartAsistenciaTendencia'), asistenciaSerieChart, {color:'#8b5cf6'});
+      makeAreaChartResponsive(document.getElementById('chartAsistenciaTendencia'), asistenciaSerieChart, {color:'#8b5cf6'});
       makeDonutChart(document.getElementById('chartColoresDonut'), winPairs, {colors: winColors.length?winColors:['#6b7280']});
       makeProgressList(document.getElementById('chartAsistenciaMax'), asisPairs, {color:'#3b82f6'});
       makeProgressList(document.getElementById('chartGolesColor'),golPairs,{colorsPorItem:golColors});
