@@ -671,11 +671,8 @@
               <div class="flex gap-3 items-center">
                 <span>🧾</span>
                 <div class="flex-1">
-                  <div class="text-xs text-slate-500">Reserva</div>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span id="socioReservasTxt" class="font-bold text-sm">Sin reservas cargadas</span>
-                    <button id="socioBtnReservas" type="button" class="hidden px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-sm font-bold">Ver reservas</button>
-                  </div>
+                  <div class="text-xs text-slate-500">Reservas</div>
+                  <button id="socioBtnReservas" type="button" class="mt-1 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-sm font-bold">Ver Reservas</button>
                 </div>
               </div>
             </div>
@@ -1033,7 +1030,7 @@
       negro:{name:'EQUIPO NEGRO', head:'bg-neutral-900', grad:'from-neutral-900 to-neutral-700', hex:'#111827', text:'#ffffff'},
       azul:{name:'EQUIPO AZUL',  head:'bg-blue-700',    grad:'from-blue-700 to-blue-500',   hex:'#2563eb', text:'#ffffff'},
       rojo:{name:'EQUIPO ROJO',  head:'bg-red-700',     grad:'from-red-700 to-red-500',     hex:'#dc2626', text:'#ffffff'},
-      blanco:{name:'EQUIPO BLANCO', head:'bg-slate-300 text-neutral-900', grad:'from-slate-200 to-slate-100 text-neutral-900', hex:'#cbd5e1', text:'#111827'}
+      blanco:{name:'EQUIPO BLANCO', head:'bg-slate-300', grad:'from-slate-200 to-slate-100', hex:'#cbd5e1', text:'#111827'}
     };
     const nombreById=id=> (socios.find(x=>x.id===id)?.nombre ?? '(?)');
 
@@ -1608,8 +1605,8 @@
 
       const palA=COLORS[meta.A.color]??COLORS.rojo;
       const palB=COLORS[meta.B.color]??COLORS.negro;
-      headerA.className=`px-5 py-3 text-white font-extrabold tracking-wide bg-gradient-to-r ${palA.grad}`; headerA.textContent=palA.name;
-      headerB.className=`px-5 py-3 text-white font-extrabold tracking-wide bg-gradient-to-r ${palB.grad}`; headerB.textContent=palB.name;
+      headerA.className=`px-5 py-3 font-extrabold tracking-wide bg-gradient-to-r ${palA.grad}`; headerA.style.color=palA.text; headerA.textContent=palA.name;
+      headerB.className=`px-5 py-3 font-extrabold tracking-wide bg-gradient-to-r ${palB.grad}`; headerB.style.color=palB.text; headerB.textContent=palB.name;
 
       const equiposPartido=equiposCreados?equipos:{A:[],B:[]};
       listaA.innerHTML=''; equiposPartido.A.forEach((id,idx)=> listaA.appendChild(filaJugador(idx+1, nombreById(id), id)));
@@ -2608,8 +2605,8 @@
 
     function socioActualizarReservas(){
       const n=reservasDelPartido().length;
-      document.getElementById('socioReservasTxt').textContent = n ? `${n} foto${n>1?'s':''} adjunta${n>1?'s':''}` : 'Sin reservas cargadas';
-      document.getElementById('socioBtnReservas').classList.toggle('hidden', !n);
+      // Sin reservas, la fila completa queda oculta.
+      document.getElementById('socioBtnReservas').parentElement.parentElement.classList.toggle('hidden', !n);
     }
 
     function socioAbrirReservas(){
