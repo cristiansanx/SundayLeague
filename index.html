@@ -498,7 +498,9 @@
     html[data-tema="claro"] #socioVoteView > div:first-child *{ color:#ffffff !important; }
 
     /* Selector fijo arriba: sin backdrop-filter (en móviles provoca saltos al hacer scroll) */
-    #selectorTema{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; background:#eef3f8 !important; position:fixed !important; top:8px !important; left:8px !important; right:auto !important; bottom:auto !important; transform:none !important; z-index:80; }
+    #selectorTema{ position:static; }
+    .nav-tema-btn{ font-size:11px; font-weight:800; line-height:1.2; padding:.22rem .6rem; border-radius:8px; color:rgba(255,255,255,.80); background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18); white-space:nowrap; }
+    .nav-tema-btn.active{ color:#ffffff; background:rgba(255,255,255,.28); border-color:rgba(255,255,255,.45); }
     /* Botón flotante para volver a la votación desde la app de socio */
     #btnFlotarVolver{ display:none; position:fixed; top:8px; right:8px; z-index:80; align-items:center; gap:.25rem; padding:.35rem .8rem; border-radius:9999px; background:rgba(11,34,56,.85); color:#ffffff; font-size:.75rem; font-weight:700; box-shadow:0 2px 8px rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.2); }
     body.modo-socio-app #btnFlotarVolver{ display:flex; }
@@ -544,11 +546,6 @@
   </style>
 </head>
 <body class="min-h-screen">
-  <div id="selectorTema" class="fixed top-2 left-2 z-[80] flex p-0.5 rounded-full bg-white/90 shadow border border-slate-300 text-[11px] font-bold">
-    <button type="button" data-tema="claro" class="px-3 py-1 rounded-full transition">Claro</button>
-    <button type="button" data-tema="oscuro" class="px-3 py-1 rounded-full transition">Oscuro</button>
-  </div>
-
   <button id="btnFlotarVolver" type="button">← Votación</button>
 
   <div id="pantallaCarga" class="fixed inset-0 z-[100] flex items-center justify-center" style="background:var(--bg-deep);">
@@ -581,6 +578,10 @@
 
   <!-- Pestañas -->
   <nav id="navTabs" class="mt-4">
+    <div id="selectorTema" class="flex flex-col justify-center gap-1 pl-2 pr-1 shrink-0">
+      <button type="button" data-tema="claro" class="nav-tema-btn">Modo Claro</button>
+      <button type="button" data-tema="oscuro" class="nav-tema-btn">Modo Oscuro</button>
+    </div>
     <div class="mx-auto max-w-6xl px-2 sm:px-4 flex overflow-x-auto">
       <button id="tabSocios" data-solo-admin class="nav-tab active"><span class="nav-tab-icon">👥</span><span>Socios</span></button>
       <button id="tabEquipos" data-solo-admin class="nav-tab"><span class="nav-tab-icon">⚽</span><span>Equipos</span></button>
@@ -3319,7 +3320,7 @@
         document.documentElement.dataset.tema=t;
         botones.forEach(b=>{
           const activo=b.dataset.tema===t;
-          b.className='px-3 py-1 rounded-full transition '+(activo?'bg-green-600 text-white':'text-slate-600');
+          b.className='nav-tema-btn'+(activo?' active':'');
         });
         localStorage.setItem('tema_app',t);
       }
