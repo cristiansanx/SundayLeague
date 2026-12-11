@@ -487,12 +487,13 @@
     html[data-tema="claro"] #socioListaNoVotaronA > div,
     html[data-tema="claro"] #socioListaNoVotaronB > div{ background:#64748b !important; color:#ffffff !important; font-weight:600; }
     /* Multas pendientes: rojo claro de notificación */
-    html[data-tema="claro"] #socioMultasAviso > div{ background:#e11d48 !important; border:2px solid #e11d48 !important; color:#ffffff !important; }
+    html[data-tema="claro"] #socioMultasAviso > div{ background:rgba(43,36,48,.94) !important; border:2px solid #e11d48 !important; color:#ffffff !important; box-shadow:0 6px 16px rgba(8,30,70,.25); }
     html[data-tema="claro"] #socioMultasAviso > div *{ color:#ffffff !important; }
-    html[data-tema="claro"] #socioMultasAviso .text-slate-500{ color:#ffffff !important; opacity:.9; }
-    html[data-tema="claro"] #socioMultasAviso tr{ border-color:rgba(255,255,255,.45) !important; }
+    html[data-tema="claro"] #socioMultasAviso .text-rose-700{ color:#fb7185 !important; }
+    html[data-tema="claro"] #socioMultasAviso .text-slate-500{ color:#cbd5e1 !important; }
+    html[data-tema="claro"] #socioMultasAviso tr{ border-color:rgba(255,255,255,.18) !important; }
     html[data-tema="claro"] #socioMultasAviso a,
-    html[data-tema="claro"] #socioMultasAviso a *{ color:#be123c !important; }
+    html[data-tema="claro"] #socioMultasAviso a *{ color:#ffffff !important; }
     /* Jugador identificado: mismo verde que "Sí asistiré" */
     html[data-tema="claro"] #socioVoteView > div:first-child{ background:#059669 !important; border-color:#047857 !important; }
     html[data-tema="claro"] #socioVoteView > div:first-child *{ color:#ffffff !important; }
@@ -3134,7 +3135,7 @@
         cont.classList.remove('hidden');
         cont.innerHTML=`
           <div class="rounded-2xl border-2 border-rose-400 bg-rose-50 p-3 text-slate-900">
-            <div class="font-extrabold text-rose-700">⚠️ Tienes ${pend.length} multa${pend.length>1?'s':''} pendiente${pend.length>1?'s':''}</div>
+            <div class="font-extrabold text-rose-700">⚠️ Tienes ${pend.length} Multa${pend.length>1?'s':''} Pendiente${pend.length>1?'s':''}</div>
             <table class="w-full text-sm mt-2">
               <thead><tr class="text-xs text-slate-500 text-left"><th class="pb-1 font-semibold">Detalle</th><th class="pb-1 font-semibold">Monto</th><th class="pb-1 font-semibold">Motivo</th></tr></thead>
               <tbody>${filas}</tbody>
