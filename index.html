@@ -2849,6 +2849,8 @@
           const canchaTxt = `${h.canchaNombre}${h.direccion?` — ${h.direccion}`:''}`;
           const palA=COLORS[h.equipoA?.color]||COLORS.rojo;
           const palB=COLORS[h.equipoB?.color]||COLORS.negro;
+          const boxA={bg:h.equipoA?.color==='blanco'?'#ffffff':palA.hex, tx:palA.text};
+          const boxB={bg:h.equipoB?.color==='blanco'?'#ffffff':palB.hex, tx:palB.text};
           const multasTxt=Object.entries(h.multas||{}).filter(([,v])=>Number(v)>0).map(([id,v])=>`${nombreById(id)} $${Number(v).toLocaleString('es-CL')}`).join(', ');
           const totalMultasHist=Number(h.totalMultas||0);
           const mvpTxt = h.mvp ? nombreById(h.mvp) : 'Sin seleccionar';
@@ -2862,8 +2864,8 @@
             </div>`;
           };
 
-          const equipoBody=(jugadores)=>`
-            <div class="rounded-b-lg p-2" style="border:1px solid var(--card-border); border-top:none; background:rgba(255,255,255,.02);">
+          const equipoBody=(jugadores,box)=>`
+            <div class="rounded-b-lg p-2" style="border:1px solid var(--card-border); border-top:none; background:${box.bg}; color:${box.tx};">
               ${jugadores.length?jugadores.map(filaJugadorHist).join(''):'<div class="text-xs" style="color:var(--text-muted)">Sin jugadores</div>'}
             </div>`;
 
@@ -2875,13 +2877,13 @@
             </div>
             <div class="text-xs mb-2 text-white">${canchaTxt||'—'}${h.resultado?.cancelado?` · <strong>CANCELADO</strong> · Motivo: ${textoMotivo(h.resultado.cancelado)}${h.resultado.cancelado.sinEquipos?' · Confirmados sin equipos':''}`:` · MVP: ${mvpTxt}`}</div>
             <div class="flex items-stretch rounded-lg overflow-hidden" style="border:1px solid var(--card-border);">
-              <div class="flex-1 min-w-0 px-2 py-1.5 text-xs font-extrabold truncate flex items-center" style="background:${palA.hex};color:${palA.text};">${palA.name.replace('EQUIPO ','')}</div>
+              <div class="flex-1 min-w-0 px-2 py-1.5 text-xs font-extrabold truncate flex items-center" style="background:${boxA.bg};color:${boxA.tx};">${palA.name.replace('EQUIPO ','')}</div>
               <div class="px-3 py-1.5 text-sm font-black flex items-center justify-center whitespace-nowrap" style="background:#0b0f1a;color:#fff;">${h.resultado?.cancelado?'—':`${h.resultado?.golesA??0}-${h.resultado?.golesB??0}`}</div>
-              <div class="flex-1 min-w-0 px-2 py-1.5 text-xs font-extrabold truncate flex items-center justify-end text-right" style="background:${palB.hex};color:${palB.text};">${palB.name.replace('EQUIPO ','')}</div>
+              <div class="flex-1 min-w-0 px-2 py-1.5 text-xs font-extrabold truncate flex items-center justify-end text-right" style="background:${boxB.bg};color:${boxB.tx};">${palB.name.replace('EQUIPO ','')}</div>
             </div>
             <div class="grid grid-cols-2 gap-2 mt-2">
-              ${equipoBody(h.equipoA?.jugadores||[])}
-              ${equipoBody(h.equipoB?.jugadores||[])}
+              ${equipoBody(h.equipoA?.jugadores||[],boxA)}
+              ${equipoBody(h.equipoB?.jugadores||[],boxB)}
             </div>
             <div class="text-xs mt-2 text-white">Multas: ${multasTxt||'Sin multas'}${totalMultasHist?` · <strong>Total $${totalMultasHist.toLocaleString('es-CL')}</strong>`:''}</div>`;
           wrapper.appendChild(c);
