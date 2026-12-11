@@ -224,7 +224,7 @@
     html[data-tema="claro"] #viewEquipos .card{ border-top:6px solid #7c3aed; }
     html[data-tema="claro"] #viewPartido .card{ border-top:6px solid #f59e0b; }
     html[data-tema="claro"] #viewDash .card{ border-top:6px solid #2563eb; }
-    html[data-tema="claro"] #viewHist .card{ border-top:6px solid #f97316; }
+    html[data-tema="claro"] #viewHist .card{ border-top:none; }
 
     /* Fondos claros (las clases de Tailwind del tema oscuro se redefinen aquí) */
     html[data-tema="claro"] .bg-slate-50{ background-color:#f3f9fd !important; }
@@ -502,30 +502,33 @@
     /* Botón flotante para volver a la votación desde la app de socio */
     #btnFlotarVolver{ display:none; position:fixed; top:8px; right:8px; z-index:80; align-items:center; gap:.25rem; padding:.35rem .8rem; border-radius:9999px; background:rgba(11,34,56,.85); color:#ffffff; font-size:.75rem; font-weight:700; box-shadow:0 2px 8px rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.2); }
     body.modo-socio-app #btnFlotarVolver{ display:flex; }
-    /* ===== Historial: fichas de resultado ===== */
-    .hist-card{ background:rgba(8,23,37,.93); border:1px solid #4a6b82; border-radius:14px; padding:.9rem; margin-bottom:.9rem; box-shadow:0 6px 18px rgba(0,0,0,.22); color:#ffffff; }
-    .hist-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:.5rem; margin-bottom:.7rem; }
-    .hist-partido{ font-weight:800; font-size:.95rem; color:#ffffff; }
-    .hist-partido span{ color:#7f97ab; }
-    .hist-lugar{ font-size:.75rem; color:#9fb3c8; margin-top:.15rem; }
-    .hist-mvp{ font-size:.78rem; color:#ffffff; margin-top:.15rem; }
-    .hist-cancel{ color:#f87171; }
+    /* ===== Historial: fichas de resultado (misma estructura en Claro y Oscuro) ===== */
+    .hist-card{ --hc-bg:#081725; --hc-row:#19394a; --hc-text:#ffffff; --hc-sec:#c2d0dc; --hc-sep:#344b5c; --hc-border:#344b5c; --hc-score:#101827;
+      background:var(--hc-bg); border:1px solid var(--hc-border); border-radius:14px; padding:.9rem; margin-bottom:.9rem; box-shadow:0 4px 14px rgba(8,30,70,.18); color:var(--hc-text); }
+    html[data-tema="claro"] .hist-card{ --hc-bg:#e7f0f8; --hc-row:#d5e1ec; --hc-text:#142b45; --hc-sec:#52677d; --hc-sep:#b9cadb; --hc-border:#afc3d6; --hc-score:#1e3a5f; }
+    .hist-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:.5rem; margin-bottom:.7rem; padding-bottom:.6rem; border-bottom:1px solid var(--hc-sep); }
+    .hist-partido{ font-weight:800; font-size:.95rem; color:var(--hc-text); }
+    .hist-partido span{ color:var(--hc-sec); }
+    .hist-lugar{ font-size:.75rem; color:var(--hc-sec); margin-top:.15rem; }
+    .hist-mvp{ font-size:.78rem; color:var(--hc-text); margin-top:.15rem; }
+    .hist-cancel{ color:#e11d48; }
+    html[data-tema="oscuro"] .hist-cancel{ color:#f87171; }
     .hist-del{ font-size:.72rem; padding:.25rem .55rem; border-radius:8px; background:#9f1239; color:#ffffff; white-space:nowrap; }
     .hist-marcador{ display:grid; grid-template-columns:1fr auto 1fr; align-items:stretch; border-radius:10px; overflow:hidden; margin-bottom:.7rem; }
     .hist-team{ padding:.55rem .65rem; font-weight:800; font-size:.8rem; letter-spacing:.04em; display:flex; align-items:center; text-transform:uppercase; }
     .hist-team-b{ justify-content:flex-end; text-align:right; }
-    .hist-score{ background:#101820; color:#ffffff; font-weight:900; font-size:1.6rem; padding:0 1rem; display:flex; align-items:center; justify-content:center; letter-spacing:.05em; min-width:4.5rem; }
-    .hist-score span{ color:#7f97ab; margin:0 .2rem; }
+    .hist-score{ background:var(--hc-score); color:#ffffff; font-weight:900; font-size:1.6rem; padding:0 1rem; display:flex; align-items:center; justify-content:center; letter-spacing:.05em; min-width:4.5rem; }
+    .hist-score span{ color:rgba(255,255,255,.6); margin:0 .2rem; }
     .hist-cols{ display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
-    .hist-col{ background:#102b3b; border-radius:10px; padding:.45rem; border-left:2px solid var(--line,#7f97ab); }
-    .hist-jug{ display:flex; align-items:center; gap:.45rem; background:#19394a; border-radius:7px; padding:.3rem .5rem; margin-bottom:.3rem; font-size:.8rem; color:#ffffff; font-weight:600; }
+    .hist-col{ border-left:2px solid var(--line,#7f97ab); padding-left:.5rem; }
+    .hist-jug{ display:flex; align-items:center; gap:.45rem; background:var(--hc-row); border-radius:8px; padding:.3rem .5rem; margin-bottom:.3rem; font-size:.8rem; color:var(--hc-text); font-weight:600; }
     .hist-jug:last-child{ margin-bottom:0; }
     .hist-dot{ width:.5rem; height:.5rem; border-radius:9999px; flex:0 0 auto; }
     .hist-nombre{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .hist-star{ color:#facc15; font-size:.9rem; }
-    .hist-vacio{ font-size:.75rem; color:#9fb3c8; padding:.3rem; }
-    .hist-multas{ margin-top:.7rem; font-size:.78rem; padding:.45rem .65rem; border-radius:8px; color:#ffffff; border-left:3px solid #35dc91; background:rgba(53,220,145,.08); }
-    .hist-multas-pend{ border-left-color:#f45b73; background:rgba(244,91,115,.12); }
+    .hist-vacio{ font-size:.75rem; color:var(--hc-sec); padding:.3rem; }
+    .hist-multas{ margin-top:.7rem; font-size:.78rem; padding:.45rem .65rem; border-radius:8px; color:var(--hc-text); border-left:3px solid #35dc91; background:rgba(53,220,145,.10); }
+    .hist-multas-pend{ border-left-color:#e11d48; background:rgba(225,29,72,.10); }
     @media (max-width:640px){ .hist-cols{ grid-template-columns:1fr; } .hist-score{ font-size:1.3rem; min-width:3.6rem; } }
   </style>
 </head>
@@ -2855,7 +2858,7 @@
 
     /* ---------- Historial (detalle + BORRAR) ---------- */
     const histList=document.getElementById('histList');
-    const HIST_TEAM_HEX={rojo:'#D71920',negro:'#080D16',blanco:'#E8EDF3',azul:'#1769D2'};
+    const HIST_TEAM_HEX={rojo:'#D71920',negro:'#101827',blanco:'#F2F5F8',azul:'#1769D2'};
     function renderHistorial(){
       histList.innerHTML='';
       if(!historial.length){
