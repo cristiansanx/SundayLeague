@@ -520,8 +520,7 @@
     .hist-score{ background:var(--hc-score); color:#ffffff; font-weight:900; font-size:1.6rem; padding:0 1rem; display:flex; align-items:center; justify-content:center; letter-spacing:.05em; min-width:4.5rem; }
     .hist-score span{ color:rgba(255,255,255,.6); margin:0 .2rem; }
     .hist-cols{ display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
-    .hist-col{ display:grid; grid-template-columns:1fr 1fr; gap:.4rem; border-left:3px solid var(--line,#7f97ab); padding-left:.45rem; }
-    .hist-sub{ min-width:0; }
+    .hist-col{ border-left:3px solid var(--line,#7f97ab); padding-left:.45rem; min-width:0; }
     .hist-jug{ display:flex; align-items:center; gap:.45rem; background:var(--hc-row); border-radius:8px; padding:.3rem .5rem; margin-bottom:.3rem; font-size:.8rem; color:var(--hc-text); font-weight:600; }
     .hist-jug:last-child{ margin-bottom:0; }
     .hist-dot{ width:.5rem; height:.5rem; border-radius:9999px; flex:0 0 auto; }
@@ -530,7 +529,7 @@
     .hist-vacio{ font-size:.75rem; color:var(--hc-sec); padding:.3rem; }
     .hist-multas{ margin-top:.7rem; font-size:.78rem; padding:.45rem .65rem; border-radius:8px; color:var(--hc-text); border-left:3px solid #35dc91; background:rgba(53,220,145,.10); }
     .hist-multas-pend{ border-left-color:#e11d48; background:rgba(225,29,72,.10); }
-    @media (max-width:640px){ .hist-cols{ grid-template-columns:1fr; } .hist-score{ font-size:1.3rem; min-width:3.6rem; } .hist-jug{ font-size:.72rem; padding:.25rem .4rem; } }
+    @media (max-width:640px){ .hist-cols{ grid-template-columns:1fr; } .hist-score{ font-size:1.3rem; min-width:3.6rem; } }
   </style>
 </head>
 <body class="min-h-screen">
@@ -2898,15 +2897,10 @@
             return `<div class="hist-jug"><span class="hist-dot" style="background:${colorDot};"></span><span class="hist-nombre">${nombreById(id)}</span>${esMvp?'<span class="hist-star" title="MVP">★</span>':''}</div>`;
           };
 
-          const equipoCol=(jugadores,lineColor)=>{
-            if(!jugadores.length) return `<div class="hist-col" style="--line:${lineColor};"><div class="hist-vacio">Sin jugadores</div></div>`;
-            const mid=Math.ceil(jugadores.length/2);
-            return `
+          const equipoCol=(jugadores,lineColor)=>`
             <div class="hist-col" style="--line:${lineColor};">
-              <div class="hist-sub">${jugadores.slice(0,mid).map(filaJugadorHist).join('')}</div>
-              <div class="hist-sub">${jugadores.slice(mid).map(filaJugadorHist).join('')}</div>
+              ${jugadores.length?jugadores.map(filaJugadorHist).join(''):'<div class="hist-vacio">Sin jugadores</div>'}
             </div>`;
-          };
 
           const c=document.createElement('div'); c.className='hist-card'; c.dataset.index=i;
           c.innerHTML=`
