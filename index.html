@@ -111,6 +111,8 @@
     }
     #navTabs{ position:sticky; top:0; z-index:40; background:rgba(5,11,8,.72); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--card-border); }
     #navTabs::-webkit-scrollbar{ display:none; }
+    #navTabs > div > .nav-tab:first-child{ margin-left:auto; }
+    #navTabs > div > .nav-tab:last-child{ margin-right:auto; }
     .nav-tab{
       display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
       padding:.7rem 1rem; font-size:.68rem; font-weight:700; letter-spacing:.02em;
@@ -581,7 +583,7 @@
 
   <!-- Pestañas -->
   <nav id="navTabs" class="mt-4">
-    <div class="mx-auto max-w-6xl px-2 sm:px-4 flex overflow-x-auto" style="padding-left:8rem; padding-top:.4rem;">
+    <div class="mx-auto max-w-6xl px-2 sm:px-4 flex overflow-x-auto" style="padding-top:.6rem;">
       <button id="tabSocios" data-solo-admin class="nav-tab active"><span class="nav-tab-icon">👥</span><span>Socios</span></button>
       <button id="tabEquipos" data-solo-admin class="nav-tab"><span class="nav-tab-icon">⚽</span><span>Equipos</span></button>
       <button id="tabPartido" class="nav-tab"><span class="nav-tab-icon">📋</span><span>Partido</span></button>
