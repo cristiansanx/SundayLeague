@@ -505,7 +505,7 @@
     /* ===== Historial: fichas de resultado (misma estructura en Claro y Oscuro) ===== */
     .hist-card{ --hc-white-line:#F2F5F8; --hc-bg:#081725; --hc-row:#19394a; --hc-text:#ffffff; --hc-sec:#c2d0dc; --hc-sep:#344b5c; --hc-border:#344b5c; --hc-score:#101827;
       background:var(--hc-bg); border:1px solid var(--hc-border); border-radius:14px; padding:.9rem; margin-bottom:.9rem; box-shadow:0 4px 14px rgba(8,30,70,.18); color:var(--hc-text); }
-    html[data-tema="claro"] .hist-card{ --hc-white-line:#5f7389; --hc-bg:#e7f0f8; --hc-row:#d5e1ec; --hc-text:#142b45; --hc-sec:#52677d; --hc-sep:#b9cadb; --hc-border:#afc3d6; --hc-score:#1e3a5f; }
+    html[data-tema="claro"] .hist-card{ --hc-white-line:#5f7389; --hc-bg:#dae5ef; --hc-row:#d5e1ec; --hc-text:#142b45; --hc-sec:#52677d; --hc-sep:#b9cadb; --hc-border:#afc3d6; --hc-score:#1e3a5f; }
     .hist-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:.5rem; margin-bottom:.7rem; padding-bottom:.6rem; border-bottom:1px solid var(--hc-sep); }
     .hist-partido{ font-weight:800; font-size:.95rem; color:var(--hc-text); }
     .hist-partido span{ color:var(--hc-sec); }
@@ -531,7 +531,19 @@
     .hist-vacio{ font-size:.75rem; color:var(--hc-sec); padding:.3rem; }
     .hist-multas{ margin-top:.7rem; font-size:.78rem; padding:.45rem .65rem; border-radius:8px; color:var(--hc-text); border-left:3px solid #35dc91; background:rgba(53,220,145,.10); }
     .hist-multas-pend{ border-left-color:#e11d48; background:rgba(225,29,72,.10); }
-    @media (max-width:640px){ .hist-cols{ grid-template-columns:1fr; } .hist-score{ font-size:1.3rem; min-width:3.6rem; } }
+    @media (max-width:640px){
+      .hist-card{ padding:.6rem; }
+      .hist-cols{ grid-template-columns:1fr 1fr; gap:.35rem; }
+      .hist-col{ padding-left:.3rem; }
+      .hist-col-blanco{ padding:.3rem .3rem .3rem .35rem; }
+      .hist-jug{ font-size:.68rem; padding:.18rem .35rem; margin-bottom:.15rem; gap:.3rem; }
+      .hist-dot{ width:.4rem; height:.4rem; }
+      .hist-star{ font-size:.75rem; }
+      .hist-team{ font-size:.68rem; padding:.4rem .4rem; }
+      .hist-score{ font-size:1.15rem; min-width:3.2rem; padding:0 .5rem; }
+      .hist-marcador{ margin-bottom:.5rem; }
+      .hist-multas{ font-size:.7rem; }
+    }
   </style>
 </head>
 <body class="min-h-screen">
