@@ -502,6 +502,31 @@
     /* Botón flotante para volver a la votación desde la app de socio */
     #btnFlotarVolver{ display:none; position:fixed; top:8px; right:8px; z-index:80; align-items:center; gap:.25rem; padding:.35rem .8rem; border-radius:9999px; background:rgba(11,34,56,.85); color:#ffffff; font-size:.75rem; font-weight:700; box-shadow:0 2px 8px rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.2); }
     body.modo-socio-app #btnFlotarVolver{ display:flex; }
+    /* ===== Historial: fichas de resultado ===== */
+    .hist-card{ background:rgba(8,23,37,.93); border:1px solid #4a6b82; border-radius:14px; padding:.9rem; margin-bottom:.9rem; box-shadow:0 6px 18px rgba(0,0,0,.22); color:#ffffff; }
+    .hist-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:.5rem; margin-bottom:.7rem; }
+    .hist-partido{ font-weight:800; font-size:.95rem; color:#ffffff; }
+    .hist-partido span{ color:#7f97ab; }
+    .hist-lugar{ font-size:.75rem; color:#9fb3c8; margin-top:.15rem; }
+    .hist-mvp{ font-size:.78rem; color:#ffffff; margin-top:.15rem; }
+    .hist-cancel{ color:#f87171; }
+    .hist-del{ font-size:.72rem; padding:.25rem .55rem; border-radius:8px; background:#9f1239; color:#ffffff; white-space:nowrap; }
+    .hist-marcador{ display:grid; grid-template-columns:1fr auto 1fr; align-items:stretch; border-radius:10px; overflow:hidden; margin-bottom:.7rem; }
+    .hist-team{ padding:.55rem .65rem; font-weight:800; font-size:.8rem; letter-spacing:.04em; display:flex; align-items:center; text-transform:uppercase; }
+    .hist-team-b{ justify-content:flex-end; text-align:right; }
+    .hist-score{ background:#101820; color:#ffffff; font-weight:900; font-size:1.6rem; padding:0 1rem; display:flex; align-items:center; justify-content:center; letter-spacing:.05em; min-width:4.5rem; }
+    .hist-score span{ color:#7f97ab; margin:0 .2rem; }
+    .hist-cols{ display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+    .hist-col{ background:#102b3b; border-radius:10px; padding:.45rem; border-left:2px solid var(--line,#7f97ab); }
+    .hist-jug{ display:flex; align-items:center; gap:.45rem; background:#19394a; border-radius:7px; padding:.3rem .5rem; margin-bottom:.3rem; font-size:.8rem; color:#ffffff; font-weight:600; }
+    .hist-jug:last-child{ margin-bottom:0; }
+    .hist-dot{ width:.5rem; height:.5rem; border-radius:9999px; flex:0 0 auto; }
+    .hist-nombre{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .hist-star{ color:#facc15; font-size:.9rem; }
+    .hist-vacio{ font-size:.75rem; color:#9fb3c8; padding:.3rem; }
+    .hist-multas{ margin-top:.7rem; font-size:.78rem; padding:.45rem .65rem; border-radius:8px; color:#ffffff; border-left:3px solid #35dc91; background:rgba(53,220,145,.08); }
+    .hist-multas-pend{ border-left-color:#f45b73; background:rgba(244,91,115,.12); }
+    @media (max-width:640px){ .hist-cols{ grid-template-columns:1fr; } .hist-score{ font-size:1.3rem; min-width:3.6rem; } }
   </style>
 </head>
 <body class="min-h-screen">
@@ -2830,6 +2855,7 @@
 
     /* ---------- Historial (detalle + BORRAR) ---------- */
     const histList=document.getElementById('histList');
+    const HIST_TEAM_HEX={rojo:'#D71920',negro:'#080D16',blanco:'#E8EDF3',azul:'#1769D2'};
     function renderHistorial(){
       histList.innerHTML='';
       if(!historial.length){
@@ -2847,45 +2873,51 @@
         wrapper.appendChild(header);
         arr.forEach(({i,h},idx)=>{
           const canchaTxt = `${h.canchaNombre}${h.direccion?` — ${h.direccion}`:''}`;
-          const palA=COLORS[h.equipoA?.color]||COLORS.rojo;
-          const palB=COLORS[h.equipoB?.color]||COLORS.negro;
-          const boxA={bg:h.equipoA?.color==='blanco'?'#ffffff':palA.hex, tx:palA.text};
-          const boxB={bg:h.equipoB?.color==='blanco'?'#ffffff':palB.hex, tx:palB.text};
+          const keyA=COLORS[h.equipoA?.color]?h.equipoA.color:'rojo';
+          const keyB=COLORS[h.equipoB?.color]?h.equipoB.color:'negro';
+          const palA=COLORS[keyA], palB=COLORS[keyB];
+          const hexA=HIST_TEAM_HEX[keyA], hexB=HIST_TEAM_HEX[keyB];
+          const txtA=keyA==='blanco'?'#0f172a':'#ffffff';
+          const txtB=keyB==='blanco'?'#0f172a':'#ffffff';
+          const lineA=keyA==='negro'?'#5b6675':hexA;
+          const lineB=keyB==='negro'?'#5b6675':hexB;
           const multasTxt=Object.entries(h.multas||{}).filter(([,v])=>Number(v)>0).map(([id,v])=>`${nombreById(id)} $${Number(v).toLocaleString('es-CL')}`).join(', ');
           const totalMultasHist=Number(h.totalMultas||0);
           const mvpTxt = h.mvp ? nombreById(h.mvp) : 'Sin seleccionar';
+          const cancel=h.resultado?.cancelado;
 
           const filaJugadorHist=(id)=>{
             const estado=(h.asistenciaJugadores||{})[id]||'ASISTE';
             const esMvp = h.mvp===id;
-            const dot = esMvp?'⭐':(estado==='NO_ASISTE'?'🔴':estado==='ATRASADO'?'🟡':'🟢');
-            return `<div class="flex items-center justify-between gap-1 text-xs py-0.5">
-              <span class="truncate font-condensed">${dot} ${nombreById(id)}</span>
-            </div>`;
+            const colorDot = estado==='NO_ASISTE'?'#f45b73':estado==='ATRASADO'?'#fbbf24':'#35dc91';
+            return `<div class="hist-jug"><span class="hist-dot" style="background:${colorDot};"></span><span class="hist-nombre">${nombreById(id)}</span>${esMvp?'<span class="hist-star" title="MVP">★</span>':''}</div>`;
           };
 
-          const equipoBody=(jugadores,box)=>`
-            <div class="rounded-b-lg p-2" style="border:1px solid var(--card-border); border-top:none; background:${box.bg}; color:${box.tx};">
-              ${jugadores.length?jugadores.map(filaJugadorHist).join(''):'<div class="text-xs" style="color:var(--text-muted)">Sin jugadores</div>'}
+          const equipoCol=(jugadores,lineColor)=>`
+            <div class="hist-col" style="--line:${lineColor};">
+              ${jugadores.length?jugadores.map(filaJugadorHist).join(''):'<div class="hist-vacio">Sin jugadores</div>'}
             </div>`;
 
-          const c=document.createElement('div'); c.className='border rounded-xl p-3 mb-3'; c.dataset.index=i;
+          const c=document.createElement('div'); c.className='hist-card'; c.dataset.index=i;
           c.innerHTML=`
-            <div class="flex items-center justify-between mb-1">
-              <div class="font-semibold text-sm text-white">Partido #${idx+1} • ${h.inicio}–${h.fin}</div>
-              <button class="px-2 py-1 text-xs rounded bg-rose-600 text-white" data-del="${i}" data-solo-admin>Eliminar</button>
+            <div class="hist-top">
+              <div>
+                <div class="hist-partido">Partido #${idx+1} <span>•</span> ${h.inicio}–${h.fin}</div>
+                <div class="hist-lugar">📍 ${canchaTxt||'—'}</div>
+                <div class="hist-mvp">${cancel?`<strong class="hist-cancel">CANCELADO</strong> · Motivo: ${textoMotivo(cancel)}${cancel.sinEquipos?' · Confirmados sin equipos':''}`:`🏆 MVP: ${mvpTxt}`}</div>
+              </div>
+              <button class="hist-del" data-del="${i}" data-solo-admin>Eliminar</button>
             </div>
-            <div class="text-xs mb-2 text-white">${canchaTxt||'—'}${h.resultado?.cancelado?` · <strong>CANCELADO</strong> · Motivo: ${textoMotivo(h.resultado.cancelado)}${h.resultado.cancelado.sinEquipos?' · Confirmados sin equipos':''}`:` · MVP: ${mvpTxt}`}</div>
-            <div class="flex items-stretch rounded-lg overflow-hidden" style="border:1px solid var(--card-border);">
-              <div class="flex-1 min-w-0 px-2 py-1.5 text-xs font-extrabold truncate flex items-center" style="background:${boxA.bg};color:${boxA.tx};">${palA.name.replace('EQUIPO ','')}</div>
-              <div class="px-3 py-1.5 text-sm font-black flex items-center justify-center whitespace-nowrap" style="background:transparent;color:var(--text-primary);">${h.resultado?.cancelado?'—':`${h.resultado?.golesA??0}-${h.resultado?.golesB??0}`}</div>
-              <div class="flex-1 min-w-0 px-2 py-1.5 text-xs font-extrabold truncate flex items-center justify-end text-right" style="background:${boxB.bg};color:${boxB.tx};">${palB.name.replace('EQUIPO ','')}</div>
+            <div class="hist-marcador">
+              <div class="hist-team" style="background:${hexA};color:${txtA};">${palA.name.replace('EQUIPO ','')}</div>
+              <div class="hist-score">${cancel?'—':`${h.resultado?.golesA??0}<span>-</span>${h.resultado?.golesB??0}`}</div>
+              <div class="hist-team hist-team-b" style="background:${hexB};color:${txtB};">${palB.name.replace('EQUIPO ','')}</div>
             </div>
-            <div class="grid grid-cols-2 gap-2 mt-2">
-              ${equipoBody(h.equipoA?.jugadores||[],boxA)}
-              ${equipoBody(h.equipoB?.jugadores||[],boxB)}
+            <div class="hist-cols">
+              ${equipoCol(h.equipoA?.jugadores||[],lineA)}
+              ${equipoCol(h.equipoB?.jugadores||[],lineB)}
             </div>
-            <div class="text-xs mt-2 text-white">Multas: ${multasTxt||'Sin multas'}${totalMultasHist?` · <strong>Total $${totalMultasHist.toLocaleString('es-CL')}</strong>`:''}</div>`;
+            <div class="hist-multas ${(totalMultasHist||multasTxt)?'hist-multas-pend':''}">Multas: ${multasTxt||'Sin multas'}${totalMultasHist?` · <strong>Total $${totalMultasHist.toLocaleString('es-CL')}</strong>`:''}</div>`;
           wrapper.appendChild(c);
         });
         histList.appendChild(wrapper);
