@@ -442,7 +442,10 @@
     html[data-tema="claro"] #headerB{ box-shadow:inset 0 -3px 0 rgba(0,0,0,.12); }
 
     /* Selector de tema (arriba a la derecha) */
-    #selectorTema{ backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+    #selectorTema{ backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); position:fixed !important; top:8px !important; left:8px !important; transform:none !important; z-index:80; }
+    /* Botón flotante para volver a la votación desde la app de socio */
+    #btnFlotarVolver{ display:none; position:fixed; top:8px; right:8px; z-index:80; align-items:center; gap:.25rem; padding:.35rem .8rem; border-radius:9999px; background:rgba(11,34,56,.85); color:#ffffff; font-size:.75rem; font-weight:700; box-shadow:0 2px 8px rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.2); }
+    body.modo-socio-app #btnFlotarVolver{ display:flex; }
   </style>
 </head>
 <body class="min-h-screen">
@@ -450,6 +453,8 @@
     <button type="button" data-tema="claro" class="px-3 py-1 rounded-full transition">Claro</button>
     <button type="button" data-tema="oscuro" class="px-3 py-1 rounded-full transition">Oscuro</button>
   </div>
+
+  <button id="btnFlotarVolver" type="button">← Votación</button>
 
   <div id="pantallaCarga" class="fixed inset-0 z-[100] flex items-center justify-center" style="background:var(--bg-deep);">
     <div class="text-center">
@@ -3170,8 +3175,8 @@
       document.getElementById('appSocio').classList.add('hidden');
       document.getElementById('appAdmin').classList.remove('hidden');
       document.body.classList.add('modo-socio-app');
-      document.getElementById('socioAppBar').classList.remove('hidden');
       activarTab('Partido');
+      history.pushState({socioApp:true},'');
     });
 
     document.getElementById('btnSocioVolverDesdeApp').addEventListener('click',()=>{
@@ -3180,6 +3185,18 @@
       document.body.classList.remove('modo-socio-app');
       document.getElementById('appSocio').classList.remove('hidden');
       socioMostrarVista('socioSuccessView');
+    });
+
+    /* Volver a votación: botón flotante y botón "atrás" del teléfono */
+    function volverAVotacionDesdeApp(){
+      document.getElementById('btnSocioVolverDesdeApp').click();
+    }
+    document.getElementById('btnFlotarVolver').addEventListener('click',()=>{
+      volverAVotacionDesdeApp();
+      if(history.state && history.state.socioApp) history.back();
+    });
+    window.addEventListener('popstate',()=>{
+      if(document.body.classList.contains('modo-socio-app')) volverAVotacionDesdeApp();
     });
 
     /* ---------- Init ---------- */
