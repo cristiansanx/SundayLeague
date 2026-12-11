@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script>document.documentElement.dataset.tema=(localStorage.getItem('tema_app')==='oscuro')?'oscuro':'claro';</script>
   <title>Sunday's League</title>
   <meta name="theme-color" content="#071009">
   <link id="linkFavicon" rel="icon" href="icon.png">
@@ -135,9 +136,320 @@
       white-space:nowrap;
       overflow:visible;
     }
+
+    /* =========================================================
+       TEMA CLARO (predeterminado): estilo tipo FIFA / fútbol juvenil.
+       Se aplica solo con html[data-tema="claro"]. El tema "oscuro"
+       conserva el diseño original de arriba.
+       ========================================================= */
+    html[data-tema="claro"]{
+      background:
+        linear-gradient(rgba(20,60,110,.28), rgba(20,60,110,.28)),
+        url('fondo-estadio.jpg') center / cover no-repeat fixed;
+      --bg-deep:#1e4a7a; --accent:#15803d; --accent-dim:#16a34a;
+      --card-bg:rgba(186,218,246,.90); --card-bg-solid:#bddaf6; --card-border:rgba(255,255,255,.55);
+      --text-primary:#0f172a; --text-secondary:#1e3a5f; --text-muted:#334e6e;
+    }
+    html[data-tema="claro"] body{ background:transparent; color:#0f172a; }
+    html[data-tema="claro"] .card,
+    html[data-tema="claro"] .bg-white{
+      background-color:var(--card-bg) !important;
+      background-image:linear-gradient(160deg, rgba(255,255,255,.35), rgba(255,255,255,0) 45%);
+      backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+      border:1px solid var(--card-border);
+      box-shadow:0 12px 28px rgba(8,30,70,.35);
+      border-radius:16px;
+    }
+    /* Textos: sin sombra blanca y con contraste sobre azul claro */
+    html[data-tema="claro"] *{ text-shadow:none; }
+    html[data-tema="claro"] .text-slate-400{ color:#334e6e !important; }
+    html[data-tema="claro"] .text-slate-500{ color:#1e3a5f !important; }
+    html[data-tema="claro"] .text-emerald-300,
+    html[data-tema="claro"] .text-emerald-400,
+    html[data-tema="claro"] .text-green-400{ color:#047857 !important; }
+    html[data-tema="claro"] .text-amber-300,
+    html[data-tema="claro"] .text-amber-400,
+    html[data-tema="claro"] .text-yellow-300,
+    html[data-tema="claro"] .text-yellow-400{ color:#b45309 !important; }
+    html[data-tema="claro"] .text-rose-300,
+    html[data-tema="claro"] .text-rose-400,
+    html[data-tema="claro"] .text-red-400{ color:#be123c !important; }
+    html[data-tema="claro"] .text-cyan-300,
+    html[data-tema="claro"] .text-sky-300,
+    html[data-tema="claro"] .text-blue-300,
+    html[data-tema="claro"] .text-indigo-300,
+    html[data-tema="claro"] .text-violet-300{ color:#1d4ed8 !important; }
+
+    /* Dashboard: texto oscuro y tonos fuertes sobre tarjetas claras */
+    html[data-tema="claro"] .text-slate-400,
+    html[data-tema="claro"] .text-slate-500,
+    html[data-tema="claro"] .text-slate-600,
+    html[data-tema="claro"] .text-gray-400,
+    html[data-tema="claro"] .text-gray-500{ color:#0f172a !important; }
+    html[data-tema="claro"] .text-emerald-300,
+    html[data-tema="claro"] .text-emerald-400,
+    html[data-tema="claro"] .text-green-400,
+    html[data-tema="claro"] .text-emerald-700{ color:#065f46 !important; }
+    html[data-tema="claro"] .text-amber-300,
+    html[data-tema="claro"] .text-amber-400,
+    html[data-tema="claro"] .text-yellow-300,
+    html[data-tema="claro"] .text-yellow-400,
+    html[data-tema="claro"] .text-amber-700{ color:#92400e !important; }
+    html[data-tema="claro"] .text-rose-300,
+    html[data-tema="claro"] .text-rose-400,
+    html[data-tema="claro"] .text-red-400,
+    html[data-tema="claro"] .text-rose-700{ color:#9f1239 !important; }
+    html[data-tema="claro"] .text-cyan-300,
+    html[data-tema="claro"] .text-sky-300,
+    html[data-tema="claro"] .text-blue-300,
+    html[data-tema="claro"] .text-indigo-300,
+    html[data-tema="claro"] .text-violet-300{ color:#1e3a8a !important; }
+    html[data-tema="claro"] #viewDash [class*="text-white"]{ color:#0f172a !important; }
+    html[data-tema="claro"] #viewDash [style*="--text-muted"],
+    html[data-tema="claro"] #viewDash [style*="--text-secondary"]{ color:#0f172a !important; }
+    html[data-tema="claro"] #viewDash [style*="color:#f1f5f2"],
+    html[data-tema="claro"] #viewDash [style*="241, 245, 242"]{ color:#ffffff !important; text-shadow:0 1px 2px rgba(15,23,42,.85) !important; }
+    html[data-tema="claro"] #viewDash [style*="color:#a6b0aa"],
+    html[data-tema="claro"] #viewDash [style*="166, 176, 170"]{ color:#0f172a !important; }
+    html[data-tema="claro"] #viewDash svg text[fill="#f1f5f2"]{ fill:#ffffff !important; stroke:#0f172a; stroke-width:.8px; paint-order:stroke; }
+    html[data-tema="claro"] #viewDash svg text[fill="#6f7a73"]{ fill:#0f172a !important; }
+    html[data-tema="claro"] #viewDash [style*="color:#34e6a0"]{ color:#065f46 !important; }
+    html[data-tema="claro"] #viewDash [style*="color:#ff6b81"]{ color:#9f1239 !important; }
+    html[data-tema="claro"] #viewDash [style*="color:#ffc24d"]{ color:#92400e !important; }
+    html[data-tema="claro"] #viewDash #kpiMultasPendientes{ color:#b91c1c !important; }
+    html[data-tema="claro"] #viewDash #kpiMultasPagadas,
+    html[data-tema="claro"] #viewDash #kpiSaldoLiquido{ color:#065f46 !important; }
+    /* Cada sección con su propio color de identidad */
+    html[data-tema="claro"] #viewSocios .card{ border-top:6px solid #16a34a; }
+    html[data-tema="claro"] #viewEquipos .card{ border-top:6px solid #7c3aed; }
+    html[data-tema="claro"] #viewPartido .card{ border-top:6px solid #f59e0b; }
+    html[data-tema="claro"] #viewDash .card{ border-top:6px solid #2563eb; }
+    html[data-tema="claro"] #viewHist .card{ border-top:6px solid #f97316; }
+
+    /* Fondos claros (las clases de Tailwind del tema oscuro se redefinen aquí) */
+    html[data-tema="claro"] .bg-slate-50{ background-color:#f3f9fd !important; }
+    html[data-tema="claro"] .bg-slate-100{ background-color:#e9f4fb !important; }
+    html[data-tema="claro"] .bg-slate-200{ background-color:#dcecf7 !important; }
+    html[data-tema="claro"] .bg-slate-300{ background-color:#cfe2f1 !important; }
+    html[data-tema="claro"] .bg-slate-400{ background-color:#b9d3e8 !important; }
+    html[data-tema="claro"] .bg-indigo-50{ background-color:#e7f8ee !important; }
+    html[data-tema="claro"] .bg-indigo-100{ background-color:#cdf2dc !important; }
+    html[data-tema="claro"] .bg-amber-50,
+    html[data-tema="claro"] .bg-amber-50\/40{ background-color:#fff7e6 !important; }
+    html[data-tema="claro"] .border-amber-200{ border-color:#fcd9a0 !important; }
+    html[data-tema="claro"] .bg-emerald-50,
+    html[data-tema="claro"] .bg-emerald-50\/40{ background-color:#d1fae5 !important; }
+    html[data-tema="claro"] .border-emerald-100,
+    html[data-tema="claro"] .border-emerald-200{ border-color:#a7e9c4 !important; box-shadow:none; }
+    html[data-tema="claro"] .bg-rose-50,
+    html[data-tema="claro"] .bg-rose-50\/40{ background-color:#ffe4e9 !important; }
+    html[data-tema="claro"] .border-rose-100,
+    html[data-tema="claro"] .border-rose-200{ border-color:#fbb4c0 !important; box-shadow:none; }
+    html[data-tema="claro"] .text-emerald-700,
+    html[data-tema="claro"] .text-emerald-800{ color:#15803d !important; }
+    html[data-tema="claro"] .text-rose-700,
+    html[data-tema="claro"] .text-rose-800{ color:#be123c !important; }
+    html[data-tema="claro"] .text-amber-700,
+    html[data-tema="claro"] .text-amber-800{ color:#b45309 !important; }
+    html[data-tema="claro"] .text-indigo-600,
+    html[data-tema="claro"] .text-indigo-700{ color:#15803d !important; }
+
+    /* Campos de formulario */
+    html[data-tema="claro"] input,
+    html[data-tema="claro"] select,
+    html[data-tema="claro"] textarea{
+      background-color:#ffffff !important; color:#0f172a !important; border-color:#cfe3ee !important;
+    }
+    html[data-tema="claro"] input::placeholder{ color:#94a3b8; }
+    html[data-tema="claro"] thead.bg-slate-50{ background-color:#eaf5fc !important; }
+    html[data-tema="claro"] tbody tr:nth-child(odd){ background-color:#f5fbff; }
+
+    /* Textos blancos que quedan sobre tarjetas claras (no tocar los que van sobre color) */
+    html[data-tema="claro"] #viewHist .text-white,
+    html[data-tema="claro"] #viewDash .text-white,
+    html[data-tema="claro"] #viewSocios .text-white{ color:#0f172a; }
+
+    /* Barra de pestañas: verde cancha */
+    html[data-tema="claro"] #navTabs{
+      background:linear-gradient(90deg,#14532d 0%,#15803d 55%,#22c55e 100%) !important;
+      border-bottom:none; box-shadow:0 6px 18px rgba(20,83,45,.30);
+    }
+    html[data-tema="claro"] .nav-tab{ color:rgba(255,255,255,.80); }
+    html[data-tema="claro"] .nav-tab.active{ color:#ffffff; border-bottom-color:#bbf7d0; }
+    html[data-tema="claro"] .nav-tab:not(.active):hover{ color:#ffffff; }
+
+    /* Vista de socio */
+    html[data-tema="claro"] #appSocio{
+      background-image:linear-gradient(rgba(15,40,70,.18), rgba(15,40,70,.18)), url('fondo-estadio.jpg') !important;
+      background-size:cover; background-position:center; background-attachment:fixed;
+    }
+    /* Listas de asistencia del socio: colores vivos */
+    html[data-tema="claro"] #socioListaSi > div,
+    html[data-tema="claro"] .bg-emerald-600\/20{ background:#4ade80 !important; color:#052e16 !important; border-left:5px solid #15803d !important; font-weight:700; }
+    html[data-tema="claro"] #socioListaNo > div{ background:#f87171 !important; color:#450a0a !important; border-left:5px solid #991b1b !important; font-weight:700; }
+    html[data-tema="claro"] .bg-amber-500\/20{ background:#fbbf24 !important; color:#451a03 !important; }
+
+    /* Asistencia (claro): fondo oscuro translúcido como el modo oscuro, colores más claros */
+    html[data-tema="claro"] #socioListaSi > div{ background:rgba(16,185,129,.22) !important; color:#e6fff4 !important; border-left:3px solid #34d399 !important; font-weight:600; }
+    html[data-tema="claro"] #socioListaNo > div{ background:rgba(244,63,94,.22) !important; color:#ffe4ea !important; border-left:3px solid #fb7185 !important; font-weight:600; }
+    html[data-tema="claro"] .bg-emerald-50{ background-color:rgba(6,40,32,.62) !important; border-color:rgba(52,211,153,.35) !important; }
+    html[data-tema="claro"] .bg-rose-50{ background-color:rgba(60,8,24,.60) !important; border-color:rgba(251,113,133,.35) !important; }
+    html[data-tema="claro"] .text-emerald-700,
+    html[data-tema="claro"] .text-emerald-800{ color:#6ee7b7 !important; }
+    html[data-tema="claro"] .text-rose-700,
+    html[data-tema="claro"] .text-rose-800{ color:#fda4af !important; }
+
+    /* Afiche de partido (claro): fondo de estadio oscuro, sin diagonal; equipos apilados con "VS" */
+    html[data-tema="claro"] .poster-bg{
+      background:linear-gradient(rgba(5,15,30,.62), rgba(5,15,30,.78)), url('fondo-estadio.jpg') center / cover no-repeat !important;
+    }
+    html[data-tema="claro"] #panelA,
+    html[data-tema="claro"] #panelB{ background:rgba(8,20,38,.80) !important; box-shadow:0 8px 20px rgba(0,0,0,.35); }
+    html[data-tema="claro"] #panelA *,
+    html[data-tema="claro"] #panelB *{ color:#f1f5f9; }
+    html[data-tema="claro"] #panelA #headerA,
+    html[data-tema="claro"] #panelB #headerB{ color:#ffffff; }
+    .vs-badge{ display:none; }
+    html[data-tema="claro"] .vs-badge{ display:flex; }
+    /* Equipos en el afiche: el color del equipo tiñe su tarjeta (sin dividir el fondo) */
+    html[data-tema="claro"] #panelA,
+    html[data-tema="claro"] #panelB{
+      background:linear-gradient(rgba(10,15,25,.62), rgba(10,15,25,.62)), var(--teamA-rgba,rgba(15,23,42,.9)) !important;
+      border-radius:16px; border:1px solid rgba(255,255,255,.18); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    }
+    html[data-tema="claro"] #panelB{ background:linear-gradient(rgba(10,15,25,.62), rgba(10,15,25,.62)), var(--teamB-rgba,rgba(15,23,42,.9)) !important; }
+
+    /* Asistencia (claro): tarjetas oscuras, números luminosos, textos blancos */
+    html[data-tema="claro"] div:has(> #socioCountSi){ background:#0f3d3e !important; border:1px solid rgba(52,211,153,.35) !important; box-shadow:0 10px 24px rgba(8,30,70,.35) !important; }
+    html[data-tema="claro"] div:has(> #socioCountNo){ background:#5b1d33 !important; border:1px solid rgba(251,113,133,.35) !important; box-shadow:0 10px 24px rgba(8,30,70,.35) !important; }
+    html[data-tema="claro"] div:has(> #socioListaSi){ background:#0d3b40 !important; border:1px solid rgba(52,211,153,.30) !important; box-shadow:0 10px 24px rgba(8,30,70,.35) !important; }
+    html[data-tema="claro"] div:has(> #socioListaNo){ background:#302c3d !important; border:1px solid rgba(251,113,133,.30) !important; box-shadow:0 10px 24px rgba(8,30,70,.35) !important; }
+    html[data-tema="claro"] #socioCountSi{ color:#34d399 !important; }
+    html[data-tema="claro"] #socioCountNo{ color:#fb7185 !important; }
+    html[data-tema="claro"] #socioCountSi + div,
+    html[data-tema="claro"] #socioCountNo + div,
+    html[data-tema="claro"] div:has(> #socioListaSi) > h3,
+    html[data-tema="claro"] div:has(> #socioListaNo) > h3{ color:#ffffff !important; }
+    html[data-tema="claro"] #socioListaSi > div{ background:rgba(255,255,255,.07) !important; color:#ffffff !important; border-left:4px solid #10b981 !important; border-radius:12px !important; font-weight:600; }
+    html[data-tema="claro"] #socioListaNo > div{ background:rgba(255,255,255,.07) !important; color:#ffffff !important; border-left:4px solid #fb7185 !important; border-radius:12px !important; font-weight:600; }
+
+    /* ===== Asistencia (paleta final) ===== */
+    html[data-tema="claro"] div:has(> #socioCountSi),
+    html[data-tema="claro"] div:has(> #socioListaSi){ background:#07534D !important; border:1px solid rgba(53,220,145,.40) !important; box-shadow:0 8px 20px rgba(7,30,60,.22) !important; }
+    html[data-tema="claro"] div:has(> #socioCountNo){ background:#5B1D33 !important; border:1px solid rgba(244,91,115,.40) !important; box-shadow:0 8px 20px rgba(7,30,60,.22) !important; }
+    html[data-tema="claro"] div:has(> #socioListaNo){ background:#343044 !important; border:1px solid rgba(244,91,115,.35) !important; box-shadow:0 8px 20px rgba(7,30,60,.22) !important; }
+    html[data-tema="claro"] #socioCountSi{ color:#35DC91 !important; }
+    html[data-tema="claro"] #socioCountNo{ color:#F45B73 !important; }
+    html[data-tema="claro"] #socioCountSi + div,
+    html[data-tema="claro"] #socioCountNo + div,
+    html[data-tema="claro"] div:has(> #socioListaSi) > h3,
+    html[data-tema="claro"] div:has(> #socioListaNo) > h3{ color:#ffffff !important; }
+    html[data-tema="claro"] #socioListaSi > div,
+    html[data-tema="claro"] #socioListaNo > div{ background:#315765 !important; color:#ffffff !important; border-radius:10px !important; font-weight:600; padding-top:.5rem !important; padding-bottom:.5rem !important; }
+    html[data-tema="claro"] #socioListaSi > div{ border-left:3px solid #35DC91 !important; }
+    html[data-tema="claro"] #socioListaNo > div{ border-left:3px solid #F45B73 !important; }
+    html[data-tema="claro"] #socioBtnCambiarVoto{ background:#f97316 !important; color:#ffffff !important; }
+    html[data-tema="claro"] #socioBtnCambiarVoto:hover{ background:#ea580c !important; }
+    html[data-tema="claro"] #socioAttendanceView:not(.hidden) ~ div:has(> #socioBtnAdminLogin){ display:none !important; }
+
+    /* ===== Partido (claro): diseño deportivo premium ===== */
+    html[data-tema="claro"] .poster-bg{
+      background:linear-gradient(rgba(7,46,62,.10), rgba(7,46,62,.22)), url('fondo-estadio.jpg') center / cover no-repeat !important;
+      border:1px solid rgba(255,255,255,.22); box-shadow:0 14px 34px rgba(7,30,60,.30);
+      text-shadow:0 2px 8px rgba(0,0,0,.55);
+    }
+    /* Cápsulas localizadas para ubicación, fecha y horario (contraste sin oscurecer la foto) */
+    html[data-tema="claro"] #partidoDireccion{
+      display:flex; width:max-content; max-width:100%; align-items:center; gap:.4rem;
+      margin:.6rem auto 0; padding:.35rem .9rem; border-radius:9999px;
+      background:rgba(11,34,56,.85); color:#D5E0EB !important; box-shadow:0 2px 8px rgba(0,0,0,.18);
+      text-shadow:none; font-size:.85rem;
+    }
+    html[data-tema="claro"] #partidoDireccion::before{ content:"📍"; font-size:.9rem; }
+    html[data-tema="claro"] div.flex.flex-wrap:has(#partidoFechaLarga){
+      background:rgba(11,34,56,.85); border-radius:9999px; padding:.5rem 1.1rem; width:max-content; max-width:100%;
+      margin:1.25rem auto 0; box-shadow:0 2px 8px rgba(0,0,0,.18); color:#FFFFFF;
+    }
+    html[data-tema="claro"] div.flex.flex-wrap:has(#partidoFechaLarga) *{ text-shadow:none; }
+    html[data-tema="claro"] .poster-grid{ position:relative; gap:1.25rem; }
+    html[data-tema="claro"] #panelA,
+    html[data-tema="claro"] #panelB{
+      background:#1C232D !important; border:1px solid rgba(184,194,204,.55) !important;
+      border-radius:14px !important; box-shadow:0 8px 20px rgba(0,0,0,.28) !important; backdrop-filter:none !important;
+    }
+    html[data-tema="claro"] #panelA *,
+    html[data-tema="claro"] #panelB *{ color:#F1F5F9; text-shadow:none; }
+    html[data-tema="claro"] #headerA,
+    html[data-tema="claro"] #headerB{ background:linear-gradient(#2B333E,#222A34) !important; border-bottom:2px solid #C0C8D2; box-shadow:none !important; }
+    html[data-tema="claro"] #panelA .bg-black\/50,
+    html[data-tema="claro"] #panelB .bg-black\/50{ background:rgba(0,0,0,.20) !important; }
+    /* Equipo blanco: panel perla con detalles gris acero */
+    html[data-tema="claro"] #panelA:has(> #headerA[style*="17, 24, 39"]),
+    html[data-tema="claro"] #panelB:has(> #headerB[style*="17, 24, 39"]){ background:#EEF2F6 !important; border-color:#7B8794 !important; }
+    html[data-tema="claro"] #panelA:has(> #headerA[style*="17, 24, 39"]) *,
+    html[data-tema="claro"] #panelB:has(> #headerB[style*="17, 24, 39"]) *{ color:#1F2937; }
+    html[data-tema="claro"] #panelA:has(> #headerA[style*="17, 24, 39"]) > #headerA,
+    html[data-tema="claro"] #panelB:has(> #headerB[style*="17, 24, 39"]) > #headerB{ background:#DFE5EC !important; border-bottom-color:#7B8794 !important; }
+    html[data-tema="claro"] #panelA:has(> #headerA[style*="17, 24, 39"]) .bg-black\/50,
+    html[data-tema="claro"] #panelB:has(> #headerB[style*="17, 24, 39"]) .bg-black\/50{ background:transparent !important; }
+    html[data-tema="claro"] #listaA > div,
+    html[data-tema="claro"] #listaB > div{ border-radius:8px; margin:3px 8px; }
+    html[data-tema="claro"] #panelA:has(> #headerA[style*="17, 24, 39"]) #listaA > div,
+    html[data-tema="claro"] #panelB:has(> #headerB[style*="17, 24, 39"]) #listaB > div{ border-color:rgba(100,116,139,.35) !important; }
+    /* Asistencia del partido: panel oscuro semitransparente */
+    html[data-tema="claro"] [data-admin-only-poster]{ background:rgba(6,28,40,.55) !important; border:1px solid rgba(255,255,255,.14); border-radius:14px; }
+    html[data-tema="claro"] .bg-emerald-600\/20{ background:#35DC91 !important; color:#06331f !important; border-left:0 !important; font-weight:700; }
+    html[data-tema="claro"] .bg-amber-500\/20{ background:#FBBF24 !important; color:#3b2a00 !important; font-weight:700; }
+    html[data-tema="claro"] .bg-rose-600\/20{ background:#F45B73 !important; color:#2d0510 !important; font-weight:700; }
+    html[data-tema="claro"] .vs-badge{ border-radius:9999px; }
+    html[data-tema="claro"] .vs-badge span{ background:#07534D !important; box-shadow:0 0 0 1px rgba(255,255,255,.35); }
+
+    @media (max-width:1023px){
+      html[data-tema="claro"] .poster-grid{ grid-template-columns:1fr !important; }
+      html[data-tema="claro"] .vs-badge{ order:1; justify-content:center; }
+      html[data-tema="claro"] #panelA,
+      html[data-tema="claro"] #panelB{ order:0; }
+      html[data-tema="claro"] #panelA:has(> #headerA[style*="17, 24, 39"]),
+      html[data-tema="claro"] #panelB:has(> #headerB[style*="17, 24, 39"]){ order:2; }
+    }
+    @media (min-width:1024px){
+      html[data-tema="claro"] .vs-badge{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:10; margin:0 !important; }
+    }
+    html[data-tema="claro"] #appSocio .bg-slate-900{
+      background:linear-gradient(135deg,#14532d 0%,#16a34a 100%) !important;
+    }
+
+    /* Afiche de Partido: estilo carta de videojuego deportivo */
+    /* Colores de cada equipo (se asignan desde JS) partiendo la carta en diagonal, con la foto por detrás */
+    html[data-tema="claro"] .poster-bg{
+      background:linear-gradient(90deg, rgba(10,15,25,.30) 0%, rgba(120,135,155,.12) 60%, rgba(230,238,248,.10) 100%), url('fondo-estadio.jpg') center / cover no-repeat !important;
+      backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+      text-shadow:0 2px 6px rgba(0,0,0,.45);
+    }
+    html[data-tema="claro"] .poster-bg *{ text-shadow:0 2px 6px rgba(0,0,0,.45); }
+    html[data-tema="claro"] #panelA *,
+    html[data-tema="claro"] #panelB *{ text-shadow:none; }
+    html[data-tema="claro"] .poster-card{
+      border:4px solid rgba(255,255,255,.7); box-shadow:0 18px 40px rgba(8,30,70,.45);
+    }
+    html[data-tema="claro"] #panelA,
+    html[data-tema="claro"] #panelB{ background:rgba(186,218,246,.92) !important; box-shadow:0 8px 20px rgba(8,30,70,.25); }
+    html[data-tema="claro"] #panelA *,
+    html[data-tema="claro"] #panelB *{ color:#0f172a; }
+    html[data-tema="claro"] #panelA .text-white,
+    html[data-tema="claro"] #panelB .text-white{ color:#0f172a; }
+    html[data-tema="claro"] #headerA,
+    html[data-tema="claro"] #headerB{ box-shadow:inset 0 -3px 0 rgba(0,0,0,.12); }
+
+    /* Selector de tema (arriba a la derecha) */
+    #selectorTema{ backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
   </style>
 </head>
 <body class="min-h-screen">
+  <div id="selectorTema" class="fixed top-2 left-2 z-[80] flex p-0.5 rounded-full bg-white/90 shadow border border-slate-300 text-[11px] font-bold">
+    <button type="button" data-tema="claro" class="px-3 py-1 rounded-full transition">Claro</button>
+    <button type="button" data-tema="oscuro" class="px-3 py-1 rounded-full transition">Oscuro</button>
+  </div>
 
   <div id="pantallaCarga" class="fixed inset-0 z-[100] flex items-center justify-center" style="background:var(--bg-deep);">
     <div class="text-center">
@@ -148,7 +460,6 @@
 
   <div id="appAdmin">
   <div id="socioAppBar" class="hidden bg-indigo-700 text-white text-sm px-4 py-2 flex items-center justify-between">
-    <span class="font-semibold">Vista de socio · solo lectura</span>
     <button id="btnSocioVolverDesdeApp" class="px-3 py-1 rounded-lg bg-white/20 hover:bg-white/30 font-semibold">← Volver</button>
   </div>
   <div data-solo-admin class="mx-auto max-w-6xl px-4 pt-4">
@@ -385,7 +696,7 @@
           <div id="partidoDireccion" class="mt-1 text-white/70 text-sm"></div>
         </div>
 
-        <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6 poster-grid">
           <div id="panelA" class="panel overflow-hidden">
             <div id="headerA" class="px-5 py-3 text-white font-extrabold tracking-wide">EQUIPO A</div>
             <div class="bg-black/50 text-white">
@@ -395,6 +706,9 @@
               </div>
               <div id="listaA" class="divide-y divide-white/10"></div>
             </div>
+          </div>
+          <div class="vs-badge justify-center -my-3 relative z-10 lg:col-span-2">
+            <span class="px-6 py-1 rounded-full bg-blue-900 text-white font-black tracking-widest text-sm ring-2 ring-blue-300">VS</span>
           </div>
           <div id="panelB" class="panel overflow-hidden">
             <div id="headerB" class="px-5 py-3 text-white font-extrabold tracking-wide">EQUIPO B</div>
@@ -721,11 +1035,6 @@
 
           <p id="socioError" class="hidden text-sm text-red-600 text-center mt-3"></p>
 
-          <button id="socioBtnAdminLogin" type="button"
-                  class="w-full mt-5 rounded-xl border py-2 text-xs font-semibold" style="color:var(--text-muted); border-color:var(--card-border);">
-            Administrador
-          </button>
-
           <!-- Votación -->
           <div id="socioVoteView" class="hidden">
             <div class="rounded-xl bg-indigo-50 border border-indigo-100 p-4 mb-4">
@@ -817,6 +1126,13 @@
                     class="w-full mt-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold py-3">
               Volver
             </button>
+          </div>
+
+          <div class="mt-6 text-center">
+          <button id="socioBtnAdminLogin" type="button"
+                  class="w-full mt-5 rounded-xl border py-2 text-xs font-semibold" style="color:var(--text-muted); border-color:var(--card-border);">
+            Administrador
+          </button>
           </div>
         </div>
       </section>
@@ -1594,6 +1910,11 @@
 
     function pintarPartido(){
       actualizarBannerCancelado();
+      // Fondo de la carta con los colores asignados a cada equipo.
+      const hexRgba=(hex,a)=>{ let h=String(hex||'').replace('#',''); if(h.length===3) h=h.split('').map(x=>x+x).join(''); const n=parseInt(h||'000000',16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; };
+      const posterEl=document.getElementById('posterWrapper');
+      posterEl.style.setProperty('--teamA-rgba', hexRgba(COLORS[meta.A.color]?.hex||'#dc2626',0.92));
+      posterEl.style.setProperty('--teamB-rgba', hexRgba(COLORS[meta.B.color]?.hex||'#111827',0.92));
       clubLogoPoster.src = clubLogo || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="100%" height="100%" fill="%23ffffff"/></svg>';
 
       const cancha=canchas.find(c=>c.id===cronograma.canchaId);
@@ -2373,7 +2694,7 @@
         if(h.mvp)mvpCount[nombreById(h.mvp)]=(mvpCount[nombreById(h.mvp)]||0)+1;
       });
 
-      const colorHex=c=>COLORS[c]?.hex||'#6b7280';
+      const colorHex=c=>(c==='blanco' && document.documentElement.dataset.tema!=='oscuro')?'#ffffff':(COLORS[c]?.hex||'#6b7280');
 
       const winEntries=Object.entries(wins).sort((a,b)=>b[1]-a[1]);
       const winPairs=winEntries.map(([c,v])=>[(COLORS[c]?.name||c).replace('EQUIPO ',''),v]);
@@ -2867,6 +3188,22 @@
       activarTab('Socios');
       pintarReservasAdmin();
     }
+
+    /* ---------- Selector de tema (Claro predeterminado / Oscuro = diseño original) ---------- */
+    (function(){
+      const botones=document.querySelectorAll('#selectorTema button');
+      function aplicarTema(t){
+        t=(t==='oscuro')?'oscuro':'claro';
+        document.documentElement.dataset.tema=t;
+        botones.forEach(b=>{
+          const activo=b.dataset.tema===t;
+          b.className='px-3 py-1 rounded-full transition '+(activo?'bg-green-600 text-white':'text-slate-600');
+        });
+        localStorage.setItem('tema_app',t);
+      }
+      botones.forEach(b=>b.addEventListener('click',()=>aplicarTema(b.dataset.tema)));
+      aplicarTema(localStorage.getItem('tema_app')||'claro');
+    })();
 
     (async function arrancar(){
       try{
