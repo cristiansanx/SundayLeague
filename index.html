@@ -503,9 +503,9 @@
     #btnFlotarVolver{ display:none; position:fixed; top:8px; right:8px; z-index:80; align-items:center; gap:.25rem; padding:.35rem .8rem; border-radius:9999px; background:rgba(11,34,56,.85); color:#ffffff; font-size:.75rem; font-weight:700; box-shadow:0 2px 8px rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.2); }
     body.modo-socio-app #btnFlotarVolver{ display:flex; }
     /* ===== Historial: fichas de resultado (misma estructura en Claro y Oscuro) ===== */
-    .hist-card{ --hc-bg:#081725; --hc-row:#19394a; --hc-text:#ffffff; --hc-sec:#c2d0dc; --hc-sep:#344b5c; --hc-border:#344b5c; --hc-score:#101827;
+    .hist-card{ --hc-white-line:#F2F5F8; --hc-bg:#081725; --hc-row:#19394a; --hc-text:#ffffff; --hc-sec:#c2d0dc; --hc-sep:#344b5c; --hc-border:#344b5c; --hc-score:#101827;
       background:var(--hc-bg); border:1px solid var(--hc-border); border-radius:14px; padding:.9rem; margin-bottom:.9rem; box-shadow:0 4px 14px rgba(8,30,70,.18); color:var(--hc-text); }
-    html[data-tema="claro"] .hist-card{ --hc-bg:#e7f0f8; --hc-row:#d5e1ec; --hc-text:#142b45; --hc-sec:#52677d; --hc-sep:#b9cadb; --hc-border:#afc3d6; --hc-score:#1e3a5f; }
+    html[data-tema="claro"] .hist-card{ --hc-white-line:#5f7389; --hc-bg:#e7f0f8; --hc-row:#d5e1ec; --hc-text:#142b45; --hc-sec:#52677d; --hc-sep:#b9cadb; --hc-border:#afc3d6; --hc-score:#1e3a5f; }
     .hist-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:.5rem; margin-bottom:.7rem; padding-bottom:.6rem; border-bottom:1px solid var(--hc-sep); }
     .hist-partido{ font-weight:800; font-size:.95rem; color:var(--hc-text); }
     .hist-partido span{ color:var(--hc-sec); }
@@ -520,7 +520,8 @@
     .hist-score{ background:var(--hc-score); color:#ffffff; font-weight:900; font-size:1.6rem; padding:0 1rem; display:flex; align-items:center; justify-content:center; letter-spacing:.05em; min-width:4.5rem; }
     .hist-score span{ color:rgba(255,255,255,.6); margin:0 .2rem; }
     .hist-cols{ display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
-    .hist-col{ border-left:2px solid var(--line,#7f97ab); padding-left:.5rem; }
+    .hist-col{ display:grid; grid-template-columns:1fr 1fr; gap:.4rem; border-left:3px solid var(--line,#7f97ab); padding-left:.45rem; }
+    .hist-sub{ min-width:0; }
     .hist-jug{ display:flex; align-items:center; gap:.45rem; background:var(--hc-row); border-radius:8px; padding:.3rem .5rem; margin-bottom:.3rem; font-size:.8rem; color:var(--hc-text); font-weight:600; }
     .hist-jug:last-child{ margin-bottom:0; }
     .hist-dot{ width:.5rem; height:.5rem; border-radius:9999px; flex:0 0 auto; }
@@ -529,7 +530,7 @@
     .hist-vacio{ font-size:.75rem; color:var(--hc-sec); padding:.3rem; }
     .hist-multas{ margin-top:.7rem; font-size:.78rem; padding:.45rem .65rem; border-radius:8px; color:var(--hc-text); border-left:3px solid #35dc91; background:rgba(53,220,145,.10); }
     .hist-multas-pend{ border-left-color:#e11d48; background:rgba(225,29,72,.10); }
-    @media (max-width:640px){ .hist-cols{ grid-template-columns:1fr; } .hist-score{ font-size:1.3rem; min-width:3.6rem; } }
+    @media (max-width:640px){ .hist-cols{ grid-template-columns:1fr; } .hist-score{ font-size:1.3rem; min-width:3.6rem; } .hist-jug{ font-size:.72rem; padding:.25rem .4rem; } }
   </style>
 </head>
 <body class="min-h-screen">
@@ -2882,8 +2883,9 @@
           const hexA=HIST_TEAM_HEX[keyA], hexB=HIST_TEAM_HEX[keyB];
           const txtA=keyA==='blanco'?'#0f172a':'#ffffff';
           const txtB=keyB==='blanco'?'#0f172a':'#ffffff';
-          const lineA=keyA==='negro'?'#5b6675':hexA;
-          const lineB=keyB==='negro'?'#5b6675':hexB;
+          const lineOf=k=>k==='negro'?'#5b6675':k==='blanco'?'var(--hc-white-line)':HIST_TEAM_HEX[k];
+          const lineA=lineOf(keyA);
+          const lineB=lineOf(keyB);
           const multasTxt=Object.entries(h.multas||{}).filter(([,v])=>Number(v)>0).map(([id,v])=>`${nombreById(id)} $${Number(v).toLocaleString('es-CL')}`).join(', ');
           const totalMultasHist=Number(h.totalMultas||0);
           const mvpTxt = h.mvp ? nombreById(h.mvp) : 'Sin seleccionar';
@@ -2896,10 +2898,15 @@
             return `<div class="hist-jug"><span class="hist-dot" style="background:${colorDot};"></span><span class="hist-nombre">${nombreById(id)}</span>${esMvp?'<span class="hist-star" title="MVP">★</span>':''}</div>`;
           };
 
-          const equipoCol=(jugadores,lineColor)=>`
+          const equipoCol=(jugadores,lineColor)=>{
+            if(!jugadores.length) return `<div class="hist-col" style="--line:${lineColor};"><div class="hist-vacio">Sin jugadores</div></div>`;
+            const mid=Math.ceil(jugadores.length/2);
+            return `
             <div class="hist-col" style="--line:${lineColor};">
-              ${jugadores.length?jugadores.map(filaJugadorHist).join(''):'<div class="hist-vacio">Sin jugadores</div>'}
+              <div class="hist-sub">${jugadores.slice(0,mid).map(filaJugadorHist).join('')}</div>
+              <div class="hist-sub">${jugadores.slice(mid).map(filaJugadorHist).join('')}</div>
             </div>`;
+          };
 
           const c=document.createElement('div'); c.className='hist-card'; c.dataset.index=i;
           c.innerHTML=`
