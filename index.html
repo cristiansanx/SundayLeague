@@ -319,6 +319,41 @@
     }
     html[data-tema="claro"] #panelB{ background:linear-gradient(rgba(10,15,25,.62), rgba(10,15,25,.62)), var(--teamB-rgba,rgba(15,23,42,.9)) !important; }
 
+    /* ===== Admin (claro): equipos con su color real ===== */
+    html[data-tema="claro"]{ --card-bg:rgba(230,236,243,.94); }
+    html[data-tema="claro"] #cardA[style*="17, 24, 39"],
+    html[data-tema="claro"] #cardB[style*="17, 24, 39"]{ background:linear-gradient(180deg,#1f2937,#111827) !important; border:1px solid #9aa6b2 !important; color:#ffffff !important; }
+    html[data-tema="claro"] #cardA[style*="203, 213, 225"],
+    html[data-tema="claro"] #cardB[style*="203, 213, 225"]{ background:#f7f9fb !important; border:1px solid #64748b !important; color:#111827 !important; }
+    html[data-tema="claro"] #cardA[style*="37, 99, 235"],
+    html[data-tema="claro"] #cardB[style*="37, 99, 235"]{ background:#1d4ed8 !important; border:1px solid #93c5fd !important; color:#ffffff !important; }
+    html[data-tema="claro"] #cardA[style*="220, 38, 38"],
+    html[data-tema="claro"] #cardB[style*="220, 38, 38"]{ background:#b91c1c !important; border:1px solid #fca5a5 !important; color:#ffffff !important; }
+    html[data-tema="claro"] #cardA[style*="203, 213, 225"] .text-white,
+    html[data-tema="claro"] #cardB[style*="203, 213, 225"] .text-white{ color:#111827 !important; }
+    html[data-tema="claro"] #cardA[style*="203, 213, 225"] .text-white\/90,
+    html[data-tema="claro"] #cardB[style*="203, 213, 225"] .text-white\/90{ color:#334155 !important; }
+    html[data-tema="claro"] #cardA .dropzone,
+    html[data-tema="claro"] #cardB .dropzone{ background:rgba(255,255,255,.08) !important; border:1px dashed rgba(255,255,255,.35); }
+    html[data-tema="claro"] #cardA[style*="203, 213, 225"] .dropzone,
+    html[data-tema="claro"] #cardB[style*="203, 213, 225"] .dropzone{ background:rgba(15,23,42,.05) !important; border-color:rgba(15,23,42,.25); }
+
+    /* ===== Admin (claro): filas ordenadas, equipos en verde azulado ===== */
+    html[data-tema="claro"] #viewEquipos .card{ border-top:6px solid #0f766e; }
+    html[data-tema="claro"] tbody tr{ box-shadow:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; border-radius:0 !important; border:0 !important; border-bottom:1px solid #d5dce4 !important; background-color:#fbfcfd !important; }
+    html[data-tema="claro"] tbody tr:nth-child(even){ background-color:#f1f4f7 !important; }
+    html[data-tema="claro"] tbody tr td{ vertical-align:middle; padding-top:.6rem; padding-bottom:.6rem; }
+    /* Celulares: acciones compactas y en dos filas */
+    @media (max-width:640px){
+      html[data-tema="claro"] #viewSocios table{ font-size:12px; }
+      html[data-tema="claro"] #viewSocios td:last-child > div{ flex-wrap:wrap !important; white-space:normal !important; justify-content:center; gap:.3rem !important; }
+      html[data-tema="claro"] #viewSocios td:last-child button{ font-size:10.5px !important; padding:.25rem .45rem !important; }
+      html[data-tema="claro"] #viewSocios th, html[data-tema="claro"] #viewSocios td{ padding-left:.4rem !important; padding-right:.4rem !important; }
+    }
+
+    /* Barra "Administración de la liga": semitransparente */
+    html[data-tema="claro"] div[data-solo-admin] > div[style*="34,255,136"]{ background:rgba(226,234,242,.84) !important; border:1px solid rgba(15,23,42,.12) !important; box-shadow:0 6px 18px rgba(8,30,70,.18); }
+
     /* Asistencia (claro): tarjetas oscuras, números luminosos, textos blancos */
     html[data-tema="claro"] div:has(> #socioCountSi){ background:#0f3d3e !important; border:1px solid rgba(52,211,153,.35) !important; box-shadow:0 10px 24px rgba(8,30,70,.35) !important; }
     html[data-tema="claro"] div:has(> #socioCountNo){ background:#5b1d33 !important; border:1px solid rgba(251,113,133,.35) !important; box-shadow:0 10px 24px rgba(8,30,70,.35) !important; }
@@ -442,7 +477,8 @@
     html[data-tema="claro"] #headerB{ box-shadow:inset 0 -3px 0 rgba(0,0,0,.12); }
 
     /* Selector de tema (arriba a la derecha) */
-    #selectorTema{ backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); position:fixed !important; top:8px !important; left:8px !important; transform:none !important; z-index:80; }
+    /* Selector fijo arriba: sin backdrop-filter (en móviles provoca saltos al hacer scroll) */
+    #selectorTema{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; background:#eef3f8 !important; position:fixed !important; top:8px !important; left:8px !important; right:auto !important; bottom:auto !important; transform:none !important; z-index:80; }
     /* Botón flotante para volver a la votación desde la app de socio */
     #btnFlotarVolver{ display:none; position:fixed; top:8px; right:8px; z-index:80; align-items:center; gap:.25rem; padding:.35rem .8rem; border-radius:9999px; background:rgba(11,34,56,.85); color:#ffffff; font-size:.75rem; font-weight:700; box-shadow:0 2px 8px rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.2); }
     body.modo-socio-app #btnFlotarVolver{ display:flex; }
