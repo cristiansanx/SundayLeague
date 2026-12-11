@@ -2878,7 +2878,7 @@
             <div class="text-xs mb-2 text-white">${canchaTxt||'—'}${h.resultado?.cancelado?` · <strong>CANCELADO</strong> · Motivo: ${textoMotivo(h.resultado.cancelado)}${h.resultado.cancelado.sinEquipos?' · Confirmados sin equipos':''}`:` · MVP: ${mvpTxt}`}</div>
             <div class="flex items-stretch rounded-lg overflow-hidden" style="border:1px solid var(--card-border);">
               <div class="flex-1 min-w-0 px-2 py-1.5 text-xs font-extrabold truncate flex items-center" style="background:${boxA.bg};color:${boxA.tx};">${palA.name.replace('EQUIPO ','')}</div>
-              <div class="px-3 py-1.5 text-sm font-black flex items-center justify-center whitespace-nowrap" style="background:#0b0f1a;color:#fff;">${h.resultado?.cancelado?'—':`${h.resultado?.golesA??0}-${h.resultado?.golesB??0}`}</div>
+              <div class="px-3 py-1.5 text-sm font-black flex items-center justify-center whitespace-nowrap" style="background:transparent;color:var(--text-primary);">${h.resultado?.cancelado?'—':`${h.resultado?.golesA??0}-${h.resultado?.golesB??0}`}</div>
               <div class="flex-1 min-w-0 px-2 py-1.5 text-xs font-extrabold truncate flex items-center justify-end text-right" style="background:${boxB.bg};color:${boxB.tx};">${palB.name.replace('EQUIPO ','')}</div>
             </div>
             <div class="grid grid-cols-2 gap-2 mt-2">
