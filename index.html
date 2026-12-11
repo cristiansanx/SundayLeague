@@ -521,6 +521,8 @@
     .hist-score span{ color:rgba(255,255,255,.6); margin:0 .2rem; }
     .hist-cols{ display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
     .hist-col{ border-left:3px solid var(--line,#7f97ab); padding-left:.45rem; min-width:0; }
+    .hist-col-blanco{ background:#c9d2dd; border-radius:10px; padding:.45rem .5rem .45rem .55rem; }
+    html[data-tema="oscuro"] .hist-col-blanco{ background:#3b4757; }
     .hist-jug{ display:flex; align-items:center; gap:.45rem; background:var(--hc-row); border-radius:8px; padding:.3rem .5rem; margin-bottom:.3rem; font-size:.8rem; color:var(--hc-text); font-weight:600; }
     .hist-jug:last-child{ margin-bottom:0; }
     .hist-dot{ width:.5rem; height:.5rem; border-radius:9999px; flex:0 0 auto; }
@@ -2858,7 +2860,7 @@
 
     /* ---------- Historial (detalle + BORRAR) ---------- */
     const histList=document.getElementById('histList');
-    const HIST_TEAM_HEX={rojo:'#D71920',negro:'#101827',blanco:'#F2F5F8',azul:'#1769D2'};
+    const HIST_TEAM_HEX={rojo:'#D71920',negro:'#101827',blanco:'#D6E2EE',azul:'#1769D2'};
     function renderHistorial(){
       histList.innerHTML='';
       if(!historial.length){
@@ -2882,7 +2884,7 @@
           const hexA=HIST_TEAM_HEX[keyA], hexB=HIST_TEAM_HEX[keyB];
           const txtA=keyA==='blanco'?'#0f172a':'#ffffff';
           const txtB=keyB==='blanco'?'#0f172a':'#ffffff';
-          const lineOf=k=>k==='negro'?'#5b6675':k==='blanco'?'var(--hc-white-line)':HIST_TEAM_HEX[k];
+          const lineOf=k=>k==='negro'?'#5b6675':k==='blanco'?'#ffffff':HIST_TEAM_HEX[k];
           const lineA=lineOf(keyA);
           const lineB=lineOf(keyB);
           const multasTxt=Object.entries(h.multas||{}).filter(([,v])=>Number(v)>0).map(([id,v])=>`${nombreById(id)} $${Number(v).toLocaleString('es-CL')}`).join(', ');
@@ -2897,8 +2899,8 @@
             return `<div class="hist-jug"><span class="hist-dot" style="background:${colorDot};"></span><span class="hist-nombre">${nombreById(id)}</span>${esMvp?'<span class="hist-star" title="MVP">★</span>':''}</div>`;
           };
 
-          const equipoCol=(jugadores,lineColor)=>`
-            <div class="hist-col" style="--line:${lineColor};">
+          const equipoCol=(jugadores,lineColor,esBlanco)=>`
+            <div class="hist-col${esBlanco?' hist-col-blanco':''}" style="--line:${lineColor};">
               ${jugadores.length?jugadores.map(filaJugadorHist).join(''):'<div class="hist-vacio">Sin jugadores</div>'}
             </div>`;
 
@@ -2918,8 +2920,8 @@
               <div class="hist-team hist-team-b" style="background:${hexB};color:${txtB};">${palB.name.replace('EQUIPO ','')}</div>
             </div>
             <div class="hist-cols">
-              ${equipoCol(h.equipoA?.jugadores||[],lineA)}
-              ${equipoCol(h.equipoB?.jugadores||[],lineB)}
+              ${equipoCol(h.equipoA?.jugadores||[],lineA,keyA==='blanco')}
+              ${equipoCol(h.equipoB?.jugadores||[],lineB,keyB==='blanco')}
             </div>
             <div class="hist-multas ${(totalMultasHist||multasTxt)?'hist-multas-pend':''}">Multas: ${multasTxt||'Sin multas'}${totalMultasHist?` · <strong>Total $${totalMultasHist.toLocaleString('es-CL')}</strong>`:''}</div>`;
           wrapper.appendChild(c);
