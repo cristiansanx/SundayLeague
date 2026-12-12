@@ -636,7 +636,7 @@
                   <th class="text-left px-4 py-2 w-12">#</th>
                   <th class="text-left px-2 py-2">Nombre del socio</th>
                   <th class="text-left px-2 py-2">Número de teléfono</th>
-                  <th class="text-center px-2 py-2 w-32">Asiste</th>
+                  <th class="text-center px-2 py-2 w-44">Asiste / No asiste</th>
                   <th class="text-center px-2 py-2">Acciones</th>
                 </tr>
               </thead>
@@ -1509,7 +1509,7 @@
         <td class="px-3 py-1.5">${i+1}</td>
         <td class="px-2 py-1.5 font-medium">${s.nombre}${s.bloqueado?'<span class="ml-2 text-xs text-rose-400">DESHABILITADO</span>':''}</td>
         <td class="px-2 py-1.5 font-mono text-sm">${obtenerTelefonoSocio(s)||'—'}</td>
-        <td class="px-2 py-1.5 text-center"><input type="checkbox" ${s.asiste?'checked':''} data-id="${s.id}"></td>
+        <td class="px-2 py-1.5 text-center"><div class="flex items-center justify-center gap-2"><input type="checkbox" ${s.asiste?'checked':''} data-id="${s.id}"><button type="button" data-action="no-asiste" data-id="${s.id}" class="px-2 py-1 rounded bg-rose-600 text-white text-xs leading-tight">No asiste</button></div></td>
         <td class="px-2 py-1.5"><div class="flex flex-nowrap items-center justify-center gap-1.5 whitespace-nowrap"><button data-action="edit" data-id="${s.id}" class="px-2 py-1 rounded bg-indigo-600 text-white text-xs leading-tight">Editar nombre</button><button data-action="edit-phone" data-id="${s.id}" class="px-2 py-1 rounded bg-sky-600 text-white text-xs leading-tight">Editar teléfono</button><button data-action="toggle-block" data-id="${s.id}" class="px-2 py-1 rounded ${s.bloqueado?'bg-emerald-600':'bg-amber-600'} text-white text-xs leading-tight">${s.bloqueado?'Desbloquear':'Bloquear'}</button><button data-action="delete" data-id="${s.id}" class="px-2 py-1 rounded bg-rose-600 text-white text-xs leading-tight">Eliminar</button></div></td>`;
       return tr;
     }
@@ -1574,6 +1574,11 @@
     tbodySocios.addEventListener('click',async ev=>{
       const btn=ev.target.closest('button[data-action]'); if(!btn) return;
       const id=btn.dataset.id, socio=socios.find(x=>x.id===id); if(!socio)return;
+      if(btn.dataset.action==='no-asiste'){
+        await registrarVotoSocio(id,'NO');
+        pintarSocios();
+        return;
+      }
       if(btn.dataset.action==='edit'){
         const nuevo=prompt('Editar nombre del socio:',socio.nombre); if(nuevo===null)return;
         const nombre=nuevo.trim(); if(!nombre){alert('El nombre no puede quedar vacío.');return;}
